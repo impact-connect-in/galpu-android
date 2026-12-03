@@ -144,7 +144,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     // ---------- labels ----------
     private fun refreshLabels() {
         val hi = lang == "hi"
-        greeting.text = s("greeting")
+        val hr = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        greeting.text = s(if (hr < 12) "g_m" else if (hr < 17) "g_a" else "g_e")
+        listOf(Triple(R.id.tile1, "tile1", "tile1_q"), Triple(R.id.tile2, "tile2", "tile2_q"), Triple(R.id.tile3, "tile3", "tile3_q")).forEach { (id, k, q) ->
+            v<MaterialButton>(id).apply { text = s(k); setOnClickListener { ask(s(q)) } }
+        }
         tagline.text = s("tagline")
         val sp = if (hi) 1.25f else 1f
         tagline.setLineSpacing(0f, sp)
@@ -301,7 +305,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     // ---------- hero + listening animation ----------
     private fun startIdle() {
-        if (idleAnim != null || hero.visibility != View.VISIBLE) return
+        if (!motionOk() || idleAnim != null || hero.visibility != View.VISIBLE) return
         idleAnim = ObjectAnimator.ofFloat(heroRing, View.SCALE_X, 0.94f, 1.04f).apply {
             duration = 1800; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
             addUpdateListener { heroRing.scaleY = heroRing.scaleX }
@@ -326,7 +330,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         fab.contentDescription = if (on) s("stop_desc") else s("mic_desc")
         if (on) {
             listenStrip.visibility = View.VISIBLE; wave.clear()
-            listenLabel.text = s("tap_stop")
+            listenLabel.text = "\uD83C\uDF99 " + s("tap_stop")
+            listenLabel.announceForAccessibility(s("a_listening"))
             ui.post(levelTick)
         } else {
             listenStrip.visibility = View.GONE
@@ -369,7 +374,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 busy = false
                 chat.removeView(typing)
                 if (text.isBlank()) { snack(s("nothing_heard")); if (chat.childCount <= 1) hero.visibility = View.VISIBLE }
-                else ask(text, instant = true)
+                else ask(text, instant = true, voiceMsg = true)
             }
         }.start()
     }
@@ -388,14 +393,19 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         startIdle()
     }
 
+    private fun motionOk() = android.provider.Settings.Global.getFloat(contentResolver,
+        android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+
     private fun appear(view: View, delay: Long = 0) {
+        if (!motionOk()) return
         view.alpha = 0f; view.translationY = dp(20).toFloat()
         view.animate().alpha(1f).translationY(0f).setStartDelay(delay).setDuration(260).start()
     }
 
-    private fun addUser(text: String): View {
+    private fun addUser(text: String, voice: Boolean = false): View {
         val row = LayoutInflater.from(this).inflate(R.layout.bubble_user, chat, false)
         row.findViewById<TextView>(R.id.text).text = text
+        if (voice) { row.findViewById<View>(R.id.voiceBars).visibility = View.VISIBLE; row.contentDescription = s("voice_msg") + ": " + text }
         if (lang == "hi") row.findViewById<TextView>(R.id.text).setLineSpacing(0f, 1.2f)
         chat.addView(row); appear(row)
         return row
@@ -414,11 +424,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun scrollToBottom() { chatScroll.post { chatScroll.fullScroll(View.FOCUS_DOWN) } }
 
-    private fun ask(text: String, instant: Boolean = false) {
+    private fun ask(text: String, instant: Boolean = false, voiceMsg: Boolean = false) {
         stopIdle(); hero.visibility = View.GONE
         nav.selectedItemId = R.id.nav_ask
         tts?.stop()
-        addUser(text)
+        addUser(text, voiceMsg)
         prefs.addRecent(text)
         val typing = addGalpu(null, typing = true)
         scrollToBottom()
@@ -442,6 +452,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val d = Strings.describe(lang, q)
         val line = if (d.isEmpty()) String.format(s("found_any"), top.size) else String.format(s("found"), top.size, d)
         val row = addGalpu(line)
+        row.announceForAccessibility(String.format(s("a_found"), top.size))
         val holder = row.findViewById<LinearLayout>(R.id.cardsHolder)
         top.forEachIndexed { i, o ->
             val c = card(o, holder)
@@ -506,11 +517,31 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         if (paneSaved.visibility == View.VISIBLE) renderSaved()
     }
 
+    private fun daysLeft(o: Opp): Int? {
+        if (o.closes.isEmpty()) return null
+        return try {
+            val f = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+            val c = f.parse(o.closes)!!.time; val t = f.parse(f.format(java.util.Date()))!!.time
+            ((c - t) / 86400000L).toInt().takeIf { it >= 0 }
+        } catch (e: Exception) { null }
+    }
+
+    /** Honest badge: only when the feed gave a real closing date for an India-scope item. */
+    private fun fitText(o: Opp): String? {
+        if (o.closes.isEmpty() || o.place.isEmpty()) return null
+        val d = daysLeft(o) ?: return null
+        return when (d) { 0 -> s("badge_0"); 1 -> s("badge_1"); else -> String.format(s("badge_days"), d) }
+    }
+
+    private fun trustText() = String.format(s("trust"), feed.updatedLabel)
+
     private fun card(o: Opp, parent: ViewGroup): View {
         val c = LayoutInflater.from(this).inflate(R.layout.item_card, parent, false)
         c.findViewById<TextView>(R.id.org).text = o.org
         c.findViewById<TextView>(R.id.title).text = o.title
         fillChips(c.findViewById(R.id.chips), o)
+        c.findViewById<TextView>(R.id.fit).apply { val t = fitText(o); if (t != null) { text = t; visibility = View.VISIBLE } }
+        c.findViewById<TextView>(R.id.trust).text = trustText()
         c.findViewById<TextView>(R.id.who).text = o.who
         c.findViewById<MaterialButton>(R.id.open).apply { text = s("open"); setOnClickListener { openLink(o) } }
         c.findViewById<MaterialButton>(R.id.listen).apply { contentDescription = s("listen"); setOnClickListener { listenOpp(o) } }
@@ -538,6 +569,18 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         sh.findViewById<TextView>(R.id.dOrg).text = o.org
         sh.findViewById<TextView>(R.id.dTitle).text = o.title
         fillChips(sh.findViewById(R.id.dChips), o)
+        sh.findViewById<TextView>(R.id.dFit).apply { val t = fitText(o); if (t != null) { text = t; visibility = View.VISIBLE } }
+        sh.findViewById<TextView>(R.id.sT1).text = s("st_type"); sh.findViewById<TextView>(R.id.sV1).text = o.type.ifEmpty { "-" }
+        sh.findViewById<TextView>(R.id.sT2).text = s("st_close"); sh.findViewById<TextView>(R.id.sV2).text = shortDeadline(o.deadline).first.removePrefix(s("closes") + " ").ifEmpty { "-" }
+        sh.findViewById<TextView>(R.id.sT3).text = s("st_where"); sh.findViewById<TextView>(R.id.sV3).text = o.place.ifEmpty { "-" }
+        sh.findViewById<TextView>(R.id.dWhyT).text = s("why_title")
+        val why = ArrayList<String>()
+        if (o.place.isNotEmpty() && o.closes.isNotEmpty()) why.add(s("why_india"))
+        why.add(s("why_official"))
+        if (o.closes.isNotEmpty()) why.add(String.format(s("why_open"), o.closes))
+        why.add(s("why_check"))
+        sh.findViewById<TextView>(R.id.dWhy).text = why.joinToString("\n")
+        sh.findViewById<TextView>(R.id.dTrust).text = trustText()
         sh.findViewById<TextView>(R.id.dWhoT).text = s("who")
         sh.findViewById<TextView>(R.id.dWho).text = o.who
         sh.findViewById<TextView>(R.id.dDlT).text = s("deadline")

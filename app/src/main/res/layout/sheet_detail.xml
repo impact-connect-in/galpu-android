@@ -5,8 +5,32 @@
         android:orientation="vertical" android:padding="24dp">
         <TextView android:id="@+id/dOrg" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:textColor="?attr/colorPrimary" android:textAppearance="?attr/textAppearanceLabelLarge"/>
-        <TextView android:id="@+id/dTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+        <TextView android:id="@+id/dTitle" android:accessibilityHeading="true" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="4dp" android:textAppearance="?attr/textAppearanceHeadlineSmall"/>
+        <TextView android:id="@+id/dFit" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:background="@drawable/bg_badge" android:visibility="gone"
+            android:drawableStart="@drawable/ic_verified" android:drawablePadding="6dp" android:gravity="center_vertical"
+            android:paddingStart="10dp" android:paddingEnd="12dp" android:paddingTop="4dp" android:paddingBottom="4dp"
+            android:textColor="#0A4F33" android:textStyle="bold" android:textAppearance="?attr/textAppearanceLabelLarge"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:orientation="horizontal" android:background="@drawable/bg_strip" android:padding="12dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/sT1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOnSurfaceVariant" android:textAppearance="?attr/textAppearanceLabelMedium"/>
+                <TextView android:id="@+id/sV1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textStyle="bold" android:textAppearance="?attr/textAppearanceBodyMedium"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/sT2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOnSurfaceVariant" android:textAppearance="?attr/textAppearanceLabelMedium"/>
+                <TextView android:id="@+id/sV2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textStyle="bold" android:textAppearance="?attr/textAppearanceBodyMedium"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/sT3" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOnSurfaceVariant" android:textAppearance="?attr/textAppearanceLabelMedium"/>
+                <TextView android:id="@+id/sV3" android:layout_width="match_parent" android:layout_height="wrap_content" android:textStyle="bold" android:textAppearance="?attr/textAppearanceBodyMedium"/>
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/dWhyT" android:accessibilityHeading="true" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:textColor="?attr/colorPrimary" android:textAppearance="?attr/textAppearanceTitleSmall"/>
+        <TextView android:id="@+id/dWhy" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" android:lineSpacingMultiplier="1.2" android:textAppearance="?attr/textAppearanceBodyMedium"/>
         <com.google.android.material.chip.ChipGroup android:id="@+id/dChips"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"/>
         <TextView android:id="@+id/dWhoT" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -21,6 +45,8 @@
             android:layout_marginTop="16dp" android:textColor="?attr/colorPrimary" android:textAppearance="?attr/textAppearanceTitleSmall"/>
         <TextView android:id="@+id/dSteps" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="4dp" android:lineSpacingMultiplier="1.15" android:textAppearance="?attr/textAppearanceBodyMedium"/>
+        <TextView android:id="@+id/dTrust" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:textColor="?attr/colorOnSurfaceVariant" android:textAppearance="?attr/textAppearanceBodySmall"/>
         <com.google.android.material.button.MaterialButton android:id="@+id/dOpen"
             android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="20dp"
             app:icon="@drawable/ic_open"/>

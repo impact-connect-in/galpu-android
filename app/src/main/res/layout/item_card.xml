@@ -10,13 +10,18 @@
                 android:orientation="vertical">
                 <TextView android:id="@+id/org" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:textColor="?attr/colorPrimary" android:textAppearance="?attr/textAppearanceLabelLarge"/>
-                <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                <TextView android:id="@+id/title" android:accessibilityHeading="true" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="2dp" android:textAppearance="?attr/textAppearanceTitleMedium"/>
             </LinearLayout>
             <com.google.android.material.button.MaterialButton android:id="@+id/bookmark"
                 style="@style/Widget.Material3.Button.IconButton" android:layout_width="48dp" android:layout_height="48dp"
                 app:icon="@drawable/ic_bookmark_border"/>
         </LinearLayout>
+        <TextView android:id="@+id/fit" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:background="@drawable/bg_badge" android:visibility="gone"
+            android:drawableStart="@drawable/ic_verified" android:drawablePadding="6dp" android:gravity="center_vertical"
+            android:paddingStart="10dp" android:paddingEnd="12dp" android:paddingTop="4dp" android:paddingBottom="4dp"
+            android:textColor="#0A4F33" android:textStyle="bold" android:textAppearance="?attr/textAppearanceLabelLarge"/>
         <com.google.android.material.chip.ChipGroup android:id="@+id/chips"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -28,6 +33,9 @@
                 android:layout_weight="1" android:layout_marginStart="10dp" android:maxLines="3"
                 android:ellipsize="end" android:textAppearance="?attr/textAppearanceBodyMedium"/>
         </LinearLayout>
+        <TextView android:id="@+id/trust" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:textColor="?attr/colorOnSurfaceVariant"
+            android:textAppearance="?attr/textAppearanceBodySmall"/>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="12dp" android:gravity="center_vertical" android:orientation="horizontal">
             <com.google.android.material.button.MaterialButton android:id="@+id/open"
