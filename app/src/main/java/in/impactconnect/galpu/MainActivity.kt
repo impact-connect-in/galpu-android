@@ -98,6 +98,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         typedLayout.hint = s("type_hint")
         updated.text = s("updated") + ": " + feed.updatedLabel + " · " + feed.items.size
         credit.text = s("credit")
+        val vn = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "?" }
+        findViewById<TextView>(R.id.version).text = "v$vn (Material 3 UI)"
         toolbar.menu.findItem(R.id.action_refresh).title = s("refresh")
         toolbar.menu.findItem(R.id.action_voice).title = s("voice_better")
         if (voice.isRecording()) { fab.text = s("send"); fab.setIconResource(R.drawable.ic_stop) }
