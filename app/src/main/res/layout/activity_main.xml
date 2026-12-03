@@ -186,6 +186,36 @@
                 <TextView android:id="@+id/updated" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="4dp" android:textAppearance="?attr/textAppearanceBodySmall"/>
 
+                <TextView android:id="@+id/smsT" android:accessibilityHeading="true" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp" android:textColor="?attr/colorPrimary" android:textAppearance="?attr/textAppearanceTitleMedium"/>
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/smsSwitch" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="4dp"/>
+                <TextView android:id="@+id/smsInfo" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textColor="?attr/colorOnSurfaceVariant" android:textAppearance="?attr/textAppearanceBodySmall"/>
+                <LinearLayout android:id="@+id/smsBox" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:visibility="gone">
+                    <TextView android:id="@+id/smsCapT" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp" android:textAppearance="?attr/textAppearanceBodyMedium"/>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                        <com.google.android.material.button.MaterialButton android:id="@+id/smsMinus" style="@style/Widget.Material3.Button.IconButton.Outlined"
+                            android:layout_width="52dp" android:layout_height="52dp" android:text="-" android:contentDescription="Less"/>
+                        <TextView android:id="@+id/smsCap" android:layout_width="72dp" android:layout_height="wrap_content" android:gravity="center"
+                            android:textAppearance="?attr/textAppearanceTitleLarge"/>
+                        <com.google.android.material.button.MaterialButton android:id="@+id/smsPlus" style="@style/Widget.Material3.Button.IconButton.Outlined"
+                            android:layout_width="52dp" android:layout_height="52dp" android:text="+" android:contentDescription="More"/>
+                    </LinearLayout>
+                    <TextView android:id="@+id/smsToday" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" android:textAppearance="?attr/textAppearanceBodyMedium"/>
+                </LinearLayout>
+                <com.google.android.material.button.MaterialButton android:id="@+id/smsPrev" style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="8dp"/>
+                <TextView android:id="@+id/smsLogT" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:textAppearance="?attr/textAppearanceTitleSmall"/>
+                <TextView android:id="@+id/smsLog" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textIsSelectable="true" android:textAppearance="?attr/textAppearanceBodySmall"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/smsClear" style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="8dp"/>
+
                 <TextView android:id="@+id/setDataT" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="24dp" android:textColor="?attr/colorPrimary" android:textAppearance="?attr/textAppearanceTitleMedium"/>
                 <com.google.android.material.button.MaterialButton android:id="@+id/btnClear"
