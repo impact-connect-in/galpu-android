@@ -68,6 +68,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private lateinit var typed: TextInputEditText
     private lateinit var typedLayout: TextInputLayout
     private lateinit var fab: FloatingActionButton
+    private lateinit var heroMic: MaterialButton
+    private lateinit var heroMicLabel: TextView
+    private lateinit var typedRow: View
+    private lateinit var btnKb: MaterialButton
     private lateinit var nav: BottomNavigationView
     private lateinit var paneAsk: View
     private lateinit var paneSaved: View
@@ -99,8 +103,16 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         listenStrip = v(R.id.listenStrip); wave = v(R.id.wave); listenLabel = v(R.id.listenLabel)
         progress = v(R.id.progress); typed = v(R.id.typed); typedLayout = v(R.id.typedLayout)
         fab = v(R.id.fab); nav = v(R.id.nav)
+        heroMic = v(R.id.heroMic); heroMicLabel = v(R.id.heroMicLabel); typedRow = v(R.id.typedRow); btnKb = v(R.id.btnKeyboard)
         paneAsk = v(R.id.paneAsk); paneSaved = v(R.id.paneSaved); paneSettings = v(R.id.paneSettings)
 
+        heroMic.setOnClickListener { it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); convoStart() }
+        btnKb.setOnClickListener {
+            val show = typedRow.visibility != View.VISIBLE
+            typedRow.visibility = if (show) View.VISIBLE else View.GONE
+            if (show) { typed.requestFocus(); (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).showSoftInput(typed, 0) }
+        }
+        setHero(true)
         fab.setOnClickListener { it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); onMic() }
         typed.setOnEditorActionListener { _, a, _ -> if (a == EditorInfo.IME_ACTION_SEND) { submitTyped(); true } else false }
         typedLayout.setEndIconOnClickListener { submitTyped() }
@@ -137,7 +149,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     override fun onResume() { super.onResume(); startIdle() }
-    override fun onPause() { stopIdle(); super.onPause() }
+    override fun onPause() { stopIdle(); convoStop(); super.onPause() }
 
     private fun snack(m: String) = Snackbar.make(v(R.id.nav), m, Snackbar.LENGTH_LONG).setAnchorView(v<View>(R.id.nav)).show()
 
@@ -155,6 +167,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         typedLayout.hint = s("type_hint")
         typedLayout.setEndIconContentDescription(s("send_desc"))
         fab.contentDescription = if (voice.isRecording()) s("stop_desc") else s("mic_desc")
+        heroMic.contentDescription = fab.contentDescription
+        heroMicLabel.text = s(if (voice.isRecording()) "hero_label_on" else "hero_label")
+        v<TextView>(R.id.tryT).text = s("try_t")
+        btnKb.contentDescription = s("kb_desc")
         nav.menu.findItem(R.id.nav_ask).title = s("nav_ask")
         nav.menu.findItem(R.id.nav_saved).title = s("nav_saved")
         nav.menu.findItem(R.id.nav_settings).title = s("nav_settings")
@@ -284,7 +300,14 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     // ---------- TTS ----------
-    override fun onInit(code: Int) { ttsReady = code == TextToSpeech.SUCCESS; applyTtsLocale() }
+    override fun onInit(code: Int) {
+        ttsReady = code == TextToSpeech.SUCCESS; applyTtsLocale()
+        tts?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+            override fun onStart(id: String?) {}
+            override fun onDone(id: String?) { ui.post { if (convo && cState == 3) convoListen() } }
+            @Deprecated("old") override fun onError(id: String?) { ui.post { if (convo && cState == 3) convoListen() } }
+        })
+    }
 
     private fun applyTtsLocale() {
         val t = tts ?: return
@@ -295,12 +318,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             t.setLanguage(if (lang == "hi") Locale("hi") else Locale.ENGLISH)
     }
 
-    private fun speak(text: String) {
+    private fun speak(text: String): Boolean {
         val t = tts
-        if (t == null || !ttsReady) { snack(s("no_tts")); return }
+        if (t == null || !ttsReady) { snack(s("no_tts")); return false }
         val avail = t.isLanguageAvailable(if (lang == "hi") Locale("hi", "IN") else Locale("en", "IN"))
-        if (avail < TextToSpeech.LANG_AVAILABLE) { snack(s("no_tts")); return }
+        if (avail < TextToSpeech.LANG_AVAILABLE) { snack(s("no_tts")); return false }
         t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "galpu")
+        return true
     }
 
     // ---------- hero + listening animation ----------
@@ -327,6 +351,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun setListening(on: Boolean) {
         fab.setImageResource(if (on) R.drawable.ic_stop else R.drawable.ic_mic)
+        heroMic.setIconResource(if (on) R.drawable.ic_stop else R.drawable.ic_mic)
+        heroMic.contentDescription = if (on) s("stop_desc") else s("mic_desc")
+        heroMicLabel.text = s(if (on) "hero_label_on" else "hero_label")
         fab.contentDescription = if (on) s("stop_desc") else s("mic_desc")
         if (on) {
             listenStrip.visibility = View.VISIBLE; wave.clear()
@@ -356,6 +383,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     override fun onRequestPermissionsResult(rc: Int, p: Array<out String>, r: IntArray) {
         super.onRequestPermissionsResult(rc, p, r)
+        if (rc == 8) {
+            if (r.isNotEmpty() && r[0] == PackageManager.PERMISSION_GRANTED) convoStart() else snack(s("mic_denied"))
+        }
         if (rc == 7) {
             if (r.isNotEmpty() && r[0] == PackageManager.PERMISSION_GRANTED) onMic() else snack(s("mic_denied"))
         }
@@ -373,7 +403,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             ui.post {
                 busy = false
                 chat.removeView(typing)
-                if (text.isBlank()) { snack(s("nothing_heard")); if (chat.childCount <= 1) hero.visibility = View.VISIBLE }
+                if (text.isBlank()) { snack(s("nothing_heard")); if (chat.childCount <= 1) setHero(true) }
                 else ask(text, instant = true, voiceMsg = true)
             }
         }.start()
@@ -389,8 +419,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     // ---------- chat ----------
     private fun clearChat() {
         while (chat.childCount > 1) chat.removeViewAt(1)
-        hero.visibility = View.VISIBLE
+        setHero(true)
         startIdle()
+    }
+
+    private fun setHero(on: Boolean) {
+        hero.visibility = if (on) View.VISIBLE else View.GONE
+        fab.visibility = if (on) View.GONE else View.VISIBLE
     }
 
     private fun motionOk() = android.provider.Settings.Global.getFloat(contentResolver,
@@ -412,7 +447,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun addGalpu(text: String?, typing: Boolean = false): View {
-        stopIdle(); hero.visibility = View.GONE
+        stopIdle(); setHero(false)
         val row = LayoutInflater.from(this).inflate(R.layout.bubble_galpu, chat, false)
         val tv = row.findViewById<TextView>(R.id.text)
         if (typing) { tv.visibility = View.GONE; row.findViewById<View>(R.id.dots).visibility = View.VISIBLE }
@@ -425,7 +460,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun scrollToBottom() { chatScroll.post { chatScroll.fullScroll(View.FOCUS_DOWN) } }
 
     private fun ask(text: String, instant: Boolean = false, voiceMsg: Boolean = false) {
-        stopIdle(); hero.visibility = View.GONE
+        stopIdle(); setHero(false)
         nav.selectedItemId = R.id.nav_ask
         tts?.stop()
         addUser(text, voiceMsg)
@@ -439,16 +474,71 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }, if (instant) 350L else 600L)
     }
 
-    private fun reply(text: String) {
-        val (q, top) = Matcher.top(text, feed.items)
-        if (top.isEmpty()) {
+    // ---------- dialog memory ----------
+    private var lastQ: Matcher.Query? = null
+    private var lastRanked: List<Opp> = emptyList()
+    private var lastOffset = 0
+    private var lastTop: Opp? = null
+    private var lastSpoken = ""
+
+    private fun has(t: String, vararg ws: String) = ws.any { t.contains(it) }
+
+    private fun reply(text: String) { val sp = respond(text); speak(sp) }
+
+    /** Builds the chat rows and returns the sentence to speak. Follow-ups use the last turns. */
+    private fun respond(text: String): String {
+        val t = " " + text.lowercase().trim() + " "
+        val words = t.trim().split(Regex("\\s+")).size
+        val q0 = Matcher.extract(text)
+        val short = words <= 6
+        fun say(msg: String): String { addGalpu(msg); lastSpoken = msg; return msg }
+        if (short && has(t, " stop ", " bye ", "that's all", "thank", "बस", "धन्यवाद", "बंद")) {
+            if (convo) ui.postDelayed({ convoStop() }, 2500)
+            return say(s("c_bye"))
+        }
+        if (short && !q0.hasSignal()) {
+            val o = lastTop
+            if (has(t, "repeat", "again", "फिर से", "दोबारा", "दोहराओ")) {
+                return if (lastSpoken.isEmpty()) say(s("c_again")) else { addGalpu(lastSpoken); lastSpoken }
+            }
+            if (has(t, "deadline", "last date", "close", "when", "कब", "आख़िरी", "आखिरी", "तारीख")) {
+                if (o == null) return say(s("c_nolast"))
+                return say(String.format(s("c_deadline"), o.title, o.deadline))
+            }
+            if (has(t, "who can", "eligib", "who is", "कौन", "पात्र")) {
+                if (o == null) return say(s("c_nolast"))
+                return say(String.format(s("c_who"), o.title, o.who.ifEmpty { s("see_page") }))
+            }
+            if (has(t, "open", "link", "apply", "खोल", "आवेदन")) {
+                if (o == null) return say(s("c_nolast"))
+                openLink(o); return say(s("c_opened"))
+            }
+            if (has(t, "save", "bookmark", "सेव")) {
+                if (o == null) return say(s("c_nolast"))
+                if (!prefs.isSaved(o.link)) toggleSave(o)
+                return say(s("c_saved"))
+            }
+            if (has(t, "more", "next", "another", "और ", "अगला", "आगे")) {
+                val q = lastQ ?: return say(s("c_nolast"))
+                lastOffset += 3
+                val page = lastRanked.drop(lastOffset).take(3)
+                if (page.isEmpty()) { lastOffset -= 3; return say(s("c_nomore")) }
+                return showResults(q, page, true)
+            }
+        }
+        val q = if (short && lastQ != null && q0.hasSignal()) Matcher.merge(lastQ, q0) else q0
+        if (!q.hasSignal()) {
             val row = addGalpu(s("no_match"))
             val holder = row.findViewById<ChipGroup>(R.id.chipsHolder)
             holder.visibility = View.VISIBLE
             listOf("s1", "s2", "s3", "s4").forEach { k -> holder.addView(askChip(s(k), R.drawable.ic_search)) }
-            speak(s("no_match"))
-            return
+            lastSpoken = s("no_match"); return lastSpoken
         }
+        lastRanked = Matcher.rank(q, feed.items); lastOffset = 0; lastQ = q
+        return showResults(q, lastRanked.take(3), false)
+    }
+
+    private fun showResults(q: Matcher.Query, top: List<Opp>, more: Boolean): String {
         val d = Strings.describe(lang, q)
         val line = if (d.isEmpty()) String.format(s("found_any"), top.size) else String.format(s("found"), top.size, d)
         val row = addGalpu(line)
@@ -458,9 +548,124 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             val c = card(o, holder)
             holder.addView(c); appear(c, 120L * (i + 1))
         }
-        val o = top[0]
-        speak(line + " " + s("spoken_top") + ": " + o.title + ". " + o.org + ". " + s("deadline") + ": " + o.deadline + ". " + s("spoken_rest"))
+        val o = top[0]; lastTop = o
+        val sp = line + " " + s("spoken_top") + ": " + o.title + ". " + o.org + ". " + s("deadline") + ": " + o.deadline + ". " + s("c_follow")
+        lastSpoken = sp
         chatScroll.post { chatScroll.smoothScrollTo(0, row.top) }
+        return sp
+    }
+
+    // ---------- conversation mode ----------
+    private var convo = false
+    private var cState = 0 // 0 idle, 1 listening, 2 thinking, 3 speaking
+    private var cMisses = 0
+    private var heard = false
+    private var silentSince = 0L
+    private var listenStart = 0L
+    private var convoAnim: ObjectAnimator? = null
+
+    private fun convoSetStatus(k: String) {
+        v<TextView>(R.id.convoStatus).text = s(k)
+        v<TextView>(R.id.convoHint).text = s("c_hint")
+        v<View>(R.id.convoClose).contentDescription = s("c_close")
+    }
+
+    private fun convoStart() {
+        if (!voice.ready()) { snack(s("loading_model")); return }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 8); return
+        }
+        convo = true; cMisses = 0
+        v<View>(R.id.convoView).visibility = View.VISIBLE
+        v<TextView>(R.id.convoUser).text = ""; v<TextView>(R.id.convoAnswer).text = ""
+        v<View>(R.id.convoClose).setOnClickListener { convoStop() }
+        v<View>(R.id.convoOrb).setOnClickListener {
+            when (cState) {
+                3 -> { tts?.stop(); convoListen() }
+                1 -> convoFinish()
+            }
+        }
+        if (motionOk()) {
+            val ring = v<View>(R.id.convoRing)
+            convoAnim = ObjectAnimator.ofFloat(ring, View.SCALE_X, 0.94f, 1.04f).apply {
+                duration = 1500; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
+                addUpdateListener { ring.scaleY = ring.scaleX }; start()
+            }
+        }
+        convoListen()
+    }
+
+    private fun convoStop() {
+        if (!convo) return
+        convo = false; cState = 0
+        tts?.stop()
+        if (voice.isRecording()) voice.stop()
+        convoAnim?.cancel(); convoAnim = null
+        v<View>(R.id.convoView).visibility = View.GONE
+        refreshLabels(); scrollToBottom()
+    }
+
+    private fun convoListen() {
+        if (!convo) return
+        tts?.stop()
+        if (!voice.start()) { convoStop(); snack(s("nothing_heard")); return }
+        cState = 1; heard = false; silentSince = 0L; listenStart = System.currentTimeMillis()
+        convoSetStatus("c_listening")
+        v<WaveView>(R.id.convoWave).clear()
+        ui.post(convoTick)
+    }
+
+    private val convoTick = object : Runnable {
+        override fun run() {
+            if (!convo || cState != 1) return
+            val now = System.currentTimeMillis()
+            val lv = voice.level
+            v<WaveView>(R.id.convoWave).push(lv)
+            val sc = 1f + lv * 0.25f
+            v<View>(R.id.convoBird).apply { scaleX = sc; scaleY = sc }
+            if (lv > 0.15f) { heard = true; silentSince = 0L }
+            else if (heard) {
+                if (silentSince == 0L) silentSince = now
+                else if (now - silentSince > 1400) { convoFinish(); return }
+            }
+            if (!voice.isRecording()) { convoFinish(); return }
+            if (!heard && now - listenStart > 9000) {
+                voice.stop(); cMisses++
+                if (cMisses >= 2) { convoStop(); snack(s("nothing_heard")) } else convoListen()
+                return
+            }
+            ui.postDelayed(this, 80)
+        }
+    }
+
+    private fun convoFinish() {
+        if (cState != 1) return
+        cState = 2; convoSetStatus("c_thinking")
+        v<View>(R.id.convoBird).apply { scaleX = 1f; scaleY = 1f }
+        val audio = voice.stop()
+        if (audio == null) { cMisses++; if (cMisses >= 2) { convoStop(); snack(s("nothing_heard")) } else convoListen(); return }
+        val l = lang
+        Thread {
+            val text = try { voice.transcribe(audio, l).trim() } catch (e: Throwable) { "" }
+            ui.post {
+                if (!convo) return@post
+                if (text.isBlank()) {
+                    cMisses++
+                    if (cMisses >= 2) { convoStop(); snack(s("nothing_heard")) } else convoListen()
+                    return@post
+                }
+                cMisses = 0
+                v<TextView>(R.id.convoUser).text = text
+                setHero(false); stopIdle()
+                addUser(text, true); prefs.addRecent(text)
+                val sp = respond(text)
+                v<TextView>(R.id.convoAnswer).text = sp
+                if (convo) {
+                    cState = 3; convoSetStatus("c_speaking")
+                    if (!speak(sp)) ui.postDelayed({ if (convo && cState == 3) convoListen() }, 900)
+                }
+            }
+        }.start()
     }
 
     // ---------- cards ----------

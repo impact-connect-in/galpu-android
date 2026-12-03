@@ -90,4 +90,12 @@ object Matcher {
         if (!q.hasSignal()) return q to emptyList()
         return q to all.sortedByDescending { score(it, q) }.take(n)
     }
+
+    fun rank(q: Query, all: List<Opp>): List<Opp> = all.sortedByDescending { score(it, q) }
+
+    /** Follow-up: keep what was asked before, let the new words add or replace. */
+    fun merge(old: Query?, nw: Query): Query {
+        if (old == null) return nw
+        return Query(nw.location ?: old.location, old.sectors + nw.sectors, old.types + nw.types, old.org || nw.org)
+    }
 }

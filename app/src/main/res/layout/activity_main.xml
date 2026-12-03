@@ -38,10 +38,10 @@
 
                     <LinearLayout android:id="@+id/hero" android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="20dp">
-                        <FrameLayout android:layout_width="210dp" android:layout_height="210dp">
-                            <View android:id="@+id/heroRing" android:layout_width="210dp" android:layout_height="210dp"
+                        <FrameLayout android:layout_width="150dp" android:layout_height="150dp">
+                            <View android:id="@+id/heroRing" android:layout_width="150dp" android:layout_height="150dp"
                                 android:background="@drawable/hero_ring"/>
-                            <ImageView android:id="@+id/heroBird" android:layout_width="176dp" android:layout_height="176dp"
+                            <ImageView android:id="@+id/heroBird" android:layout_width="124dp" android:layout_height="124dp"
                                 android:layout_gravity="center" android:src="@drawable/ic_galpu"
                                 android:contentDescription="Galpu the parrot"/>
                         </FrameLayout>
@@ -51,8 +51,20 @@
                         <TextView android:id="@+id/tagline" android:layout_width="match_parent" android:layout_height="wrap_content"
                             android:layout_marginTop="6dp" android:gravity="center" android:paddingStart="16dp" android:paddingEnd="16dp"
                             android:textAppearance="?attr/textAppearanceBodyLarge"/>
+                        <com.google.android.material.button.MaterialButton android:id="@+id/heroMic"
+                            style="@style/Widget.Material3.Button.IconButton.Filled"
+                            android:layout_width="148dp" android:layout_height="148dp" android:layout_marginTop="22dp"
+                            app:icon="@drawable/ic_mic" app:iconSize="72dp" app:iconPadding="0dp" app:iconGravity="textStart"
+                            app:cornerRadius="74dp" android:insetTop="0dp" android:insetBottom="0dp" android:insetLeft="0dp" android:insetRight="0dp"
+                            android:contentDescription="Speak"/>
+                        <TextView android:id="@+id/heroMicLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp" android:gravity="center" android:textColor="?attr/colorPrimary"
+                            android:accessibilityLiveRegion="polite" android:textAppearance="?attr/textAppearanceTitleMedium"/>
+                        <TextView android:id="@+id/tryT" android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:layout_marginTop="22dp" android:gravity="center" android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"/>
                         <LinearLayout android:id="@+id/tiles" android:layout_width="match_parent" android:layout_height="wrap_content"
-                            android:layout_marginTop="18dp" android:orientation="horizontal">
+                            android:layout_marginTop="8dp" android:orientation="horizontal">
                             <com.google.android.material.button.MaterialButton android:id="@+id/tile1" style="@style/Widget.Material3.Button.TonalButton"
                                 android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:layout_marginEnd="4dp"
                                 android:insetTop="0dp" android:insetBottom="0dp" android:paddingStart="4dp" android:paddingEnd="4dp" android:maxLines="2"/>
@@ -89,8 +101,8 @@
                 android:id="@+id/progress" android:indeterminate="true" android:visibility="gone"
                 android:layout_width="match_parent" android:layout_height="wrap_content"/>
 
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="horizontal" android:gravity="center_vertical" android:padding="8dp">
+            <LinearLayout android:id="@+id/typedRow" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical" android:padding="8dp" android:visibility="gone">
                 <com.google.android.material.textfield.TextInputLayout android:id="@+id/typedLayout"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
@@ -101,10 +113,17 @@
                         android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:inputType="text" android:imeOptions="actionSend" android:singleLine="true"/>
                 </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center" android:paddingTop="4dp" android:paddingBottom="8dp">
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnKeyboard"
+                    style="@style/Widget.Material3.Button.IconButton.Outlined" android:layout_width="52dp" android:layout_height="52dp"
+                    app:icon="@drawable/ic_keyboard" android:contentDescription="Type instead"/>
                 <com.google.android.material.floatingactionbutton.FloatingActionButton android:id="@+id/fab"
-                    android:layout_width="64dp" android:layout_height="64dp" android:layout_marginStart="8dp"
-                    app:srcCompat="@drawable/ic_mic" app:maxImageSize="30dp"
+                    android:layout_width="80dp" android:layout_height="80dp" android:layout_marginStart="28dp" android:layout_marginEnd="28dp"
+                    app:srcCompat="@drawable/ic_mic" app:maxImageSize="40dp" app:fabCustomSize="80dp"
                     android:contentDescription="Speak"/>
+                <View android:layout_width="52dp" android:layout_height="52dp" android:importantForAccessibility="no"/>
             </LinearLayout>
         </LinearLayout>
 
@@ -222,4 +241,36 @@
             android:layout_width="wrap_content" android:layout_height="56dp" android:minWidth="140dp"/>
     </LinearLayout>
 </LinearLayout>
+
+    <!-- CONVERSATION MODE -->
+    <FrameLayout android:id="@+id/convoView" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="?android:attr/colorBackground" android:visibility="gone" android:clickable="true" android:focusable="true">
+        <ImageButton android:id="@+id/convoClose" android:layout_width="56dp" android:layout_height="56dp" android:layout_gravity="top|end"
+            android:layout_margin="12dp" android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_close" android:tint="?attr/colorOnSurface" android:contentDescription="Close conversation"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+            android:gravity="center_horizontal" android:paddingStart="24dp" android:paddingEnd="24dp" android:paddingTop="72dp" android:paddingBottom="24dp">
+            <TextView android:id="@+id/convoStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center" android:textColor="?attr/colorPrimary" android:accessibilityLiveRegion="polite"
+                android:textAppearance="?attr/textAppearanceHeadlineSmall"/>
+            <FrameLayout android:id="@+id/convoOrb" android:layout_width="240dp" android:layout_height="240dp" android:layout_marginTop="20dp"
+                android:clickable="true" android:focusable="true" android:contentDescription="Tap to interrupt or speak">
+                <View android:id="@+id/convoRing" android:layout_width="240dp" android:layout_height="240dp" android:background="@drawable/hero_ring"/>
+                <ImageView android:id="@+id/convoBird" android:layout_width="150dp" android:layout_height="150dp" android:layout_gravity="center"
+                    android:src="@drawable/ic_galpu" android:importantForAccessibility="no"/>
+            </FrameLayout>
+            <in.impactconnect.galpu.WaveView android:id="@+id/convoWave" android:layout_width="match_parent" android:layout_height="48dp"
+                android:layout_marginTop="8dp" android:importantForAccessibility="no"/>
+            <TextView android:id="@+id/convoUser" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:gravity="center" android:textColor="?attr/colorOnSurfaceVariant"
+                android:maxLines="2" android:textAppearance="?attr/textAppearanceBodyLarge"/>
+            <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp">
+                <TextView android:id="@+id/convoAnswer" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center" android:lineSpacingMultiplier="1.15" android:textAppearance="?attr/textAppearanceTitleMedium"/>
+            </ScrollView>
+            <TextView android:id="@+id/convoHint" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center" android:textColor="?attr/colorOnSurfaceVariant" android:textAppearance="?attr/textAppearanceBodySmall"/>
+        </LinearLayout>
+    </FrameLayout>
+
 </FrameLayout>
