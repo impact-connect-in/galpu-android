@@ -201,7 +201,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         v<MaterialButton>(R.id.btnVoice).text = s("voice_better")
         v<MaterialButton>(R.id.btnRefresh2).text = s("refresh_list")
         v<TextView>(R.id.updated).text = s("updated") + ": " + feed.updatedLabel + " · " + feed.items.size
-        setupSms()
         v<TextView>(R.id.setDataT).text = s("set_data")
         v<MaterialButton>(R.id.btnClear).text = s("clear_hist")
         v<TextView>(R.id.aboutT).text = s("about")
@@ -384,10 +383,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     override fun onRequestPermissionsResult(rc: Int, p: Array<out String>, r: IntArray) {
         super.onRequestPermissionsResult(rc, p, r)
-        if (rc == 9) {
-            if (r.size >= 2 && r[0] == PackageManager.PERMISSION_GRANTED && r[1] == PackageManager.PERMISSION_GRANTED) confirmSms()
-            else { snack(s("sms_denied")); setupSms() }
-        }
         if (rc == 8) {
             if (r.isNotEmpty() && r[0] == PackageManager.PERMISSION_GRANTED) convoStart() else snack(s("mic_denied"))
         }
@@ -558,54 +553,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         lastSpoken = sp
         chatScroll.post { chatScroll.smoothScrollTo(0, row.top) }
         return sp
-    }
-
-    // ---------- SMS reply helper (optional, off by default) ----------
-    private var smsWiring = false
-    private fun setupSms() {
-        v<TextView>(R.id.smsT).text = s("sms_t")
-        val sw = v<com.google.android.material.materialswitch.MaterialSwitch>(R.id.smsSwitch)
-        sw.text = s("sms_sw"); v<TextView>(R.id.smsInfo).text = s("sms_info")
-        v<TextView>(R.id.smsCapT).text = s("sms_cap"); v<TextView>(R.id.smsLogT).text = s("sms_log")
-        v<MaterialButton>(R.id.smsPrev).text = s("sms_prev"); v<MaterialButton>(R.id.smsClear).text = s("sms_clear")
-        val on = SmsAuto.enabled(this)
-        sw.setOnCheckedChangeListener(null); sw.isChecked = on
-        v<View>(R.id.smsBox).visibility = if (on) View.VISIBLE else View.GONE
-        v<TextView>(R.id.smsCap).text = SmsAuto.cap(this).toString()
-        v<TextView>(R.id.smsToday).text = String.format(s("sms_today"), SmsAuto.usedToday(this), SmsAuto.cap(this))
-        val lg = SmsAuto.log(this).take(12)
-        v<TextView>(R.id.smsLog).text = if (lg.isEmpty()) s("sms_log_empty") else lg.joinToString("\n")
-        sw.setOnCheckedChangeListener { _, checked ->
-            if (checked) {
-                if (checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED &&
-                    checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) confirmSms()
-                else requestPermissions(arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS), 9)
-            } else { SmsAuto.setEnabled(this, false); setupSms() }
-        }
-        if (!smsWiring) {
-            smsWiring = true
-            v<MaterialButton>(R.id.smsMinus).setOnClickListener { SmsAuto.setCap(this, SmsAuto.cap(this) - 10); setupSms() }
-            v<MaterialButton>(R.id.smsPlus).setOnClickListener { SmsAuto.setCap(this, SmsAuto.cap(this) + 10); setupSms() }
-            v<MaterialButton>(R.id.smsClear).setOnClickListener { SmsAuto.clearLog(this); setupSms() }
-            v<MaterialButton>(R.id.smsPrev).setOnClickListener { previewSms() }
-        }
-    }
-
-    private fun confirmSms() {
-        MaterialAlertDialogBuilder(this).setTitle(s("sms_confirm_t")).setMessage(s("sms_confirm"))
-            .setPositiveButton(s("sms_yes")) { _, _ -> SmsAuto.setEnabled(this, true); setupSms() }
-            .setNegativeButton(s("sms_no")) { _, _ -> setupSms() }
-            .setOnCancelListener { setupSms() }.show()
-    }
-
-    /** Shows what would be answered. Sends nothing. */
-    private fun previewSms() {
-        val input = android.widget.EditText(this).apply { hint = s("sms_prev_hint"); setPadding(dp(24), dp(16), dp(24), dp(16)) }
-        MaterialAlertDialogBuilder(this).setTitle(s("sms_prev")).setView(input)
-            .setPositiveButton("OK") { _, _ ->
-                val r = SmsAuto.compose(this, input.text.toString())
-                MaterialAlertDialogBuilder(this).setMessage(r ?: s("sms_none")).setPositiveButton("OK", null).show()
-            }.setNegativeButton(s("sms_no"), null).show()
     }
 
     // ---------- conversation mode ----------
