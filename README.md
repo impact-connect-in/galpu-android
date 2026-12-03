@@ -17,4 +17,4 @@ Started by Santosh, Impact Connect. Licence: GPL-3.0.
 
 Needs JDK 17, Android SDK 34, NDK 26.1 and CMake 3.22. whisper.cpp v1.7.5 (MIT) is vendored in `third_party/`. Models: ggml tiny and base q5_1 from https://huggingface.co/ggerganov/whisper.cpp (MIT).
 
-Status: v0.2.1 test build (Material 3 UI, dark mode).
+Status: v0.3.0 test build (Material 3 hero UI, live waveform, dark mode).

@@ -2,96 +2,129 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent">
 
-    <com.google.android.material.appbar.AppBarLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content">
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
-            android:background="#0E6B45"
-            app:title="Galpu" app:subtitle="Impact Connect"
-            app:titleTextColor="#FFFFFF" app:subtitleTextColor="#D8F0E2"
-            app:navigationIcon="@drawable/ic_logo_small"
-            app:menu="@menu/main"/>
-    </com.google.android.material.appbar.AppBarLayout>
-
     <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll"
-        android:layout_width="match_parent" android:layout_height="match_parent"
-        android:clipToPadding="false"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
-        <LinearLayout
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:padding="16dp" android:paddingBottom="112dp">
+        android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:clipToPadding="false" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingBottom="120dp">
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/langGroup"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                app:singleSelection="true" app:selectionRequired="true">
-                <com.google.android.material.chip.Chip android:id="@+id/chipEn"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="English" android:checked="true"/>
-                <com.google.android.material.chip.Chip android:id="@+id/chipHi"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="हिंदी"/>
-            </com.google.android.material.chip.ChipGroup>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/header_bg"
+                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingBottom="24dp">
 
-            <ImageView android:id="@+id/bird"
-                android:layout_width="96dp" android:layout_height="96dp"
-                android:layout_gravity="center_horizontal" android:layout_marginTop="8dp"
-                android:src="@drawable/ic_galpu" android:contentDescription="Galpu"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="64dp"
+                    android:gravity="center_vertical" android:orientation="horizontal">
+                    <ImageView android:layout_width="40dp" android:layout_height="40dp"
+                        android:src="@drawable/ic_logo_small" android:contentDescription="Impact Connect"/>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="Impact Connect" android:textColor="@color/header_sub"
+                            android:textAppearance="?attr/textAppearanceLabelMedium"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="Galpu" android:textColor="@color/header_on"
+                            android:textAppearance="?attr/textAppearanceTitleLarge"/>
+                    </LinearLayout>
+                    <ImageButton android:id="@+id/btnRefresh" android:layout_width="48dp" android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/ic_refresh" android:tint="@color/header_on"
+                        android:contentDescription="Refresh list"/>
+                    <ImageButton android:id="@+id/btnVoice" android:layout_width="48dp" android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/ic_download" android:tint="@color/header_on"
+                        android:contentDescription="Better voice"/>
+                </LinearLayout>
 
-            <TextView android:id="@+id/tagline"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:gravity="center" android:layout_marginTop="8dp"
-                android:textAppearance="?attr/textAppearanceTitleMedium"/>
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/langToggle" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    app:singleSelection="true" app:selectionRequired="true">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnEn"
+                        style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content"
+                        android:layout_height="48dp" android:minWidth="104dp" android:text="English"
+                        android:textColor="@color/header_on" app:strokeColor="@color/header_sub"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnHi"
+                        style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content"
+                        android:layout_height="48dp" android:minWidth="104dp" android:text="हिंदी"
+                        android:textColor="@color/header_on" app:strokeColor="@color/header_sub"/>
+                </com.google.android.material.button.MaterialButtonToggleGroup>
 
-            <TextView android:id="@+id/status"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:gravity="center" android:layout_marginTop="12dp"
-                android:textAppearance="?attr/textAppearanceBodyLarge"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:gravity="center_vertical" android:orientation="horizontal">
+                    <FrameLayout android:layout_width="132dp" android:layout_height="132dp">
+                        <View android:id="@+id/pulse" android:layout_width="132dp" android:layout_height="132dp"
+                            android:background="@drawable/pulse_ring" android:alpha="0"/>
+                        <ImageView android:id="@+id/bird" android:layout_width="116dp" android:layout_height="116dp"
+                            android:layout_gravity="center" android:src="@drawable/ic_galpu"
+                            android:contentDescription="Galpu the parrot"/>
+                    </FrameLayout>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                        <TextView android:id="@+id/greeting" android:layout_width="match_parent"
+                            android:layout_height="wrap_content" android:textColor="@color/header_on"
+                            android:textAppearance="?attr/textAppearanceHeadlineSmall"/>
+                        <TextView android:id="@+id/tagline" android:layout_width="match_parent"
+                            android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                            android:textColor="@color/header_sub" android:textAppearance="?attr/textAppearanceBodyLarge"/>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <in.impactconnect.galpu.WaveView android:id="@+id/wave"
+                android:layout_width="match_parent" android:layout_height="56dp"
+                android:layout_marginStart="24dp" android:layout_marginEnd="24dp" android:layout_marginTop="12dp"
+                android:visibility="gone" android:importantForAccessibility="no"/>
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progress" android:indeterminate="true" android:visibility="gone"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"/>
+                android:layout_marginStart="24dp" android:layout_marginEnd="24dp" android:layout_marginTop="12dp"/>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/typedLayout"
+            <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginTop="16dp"
+                android:accessibilityLiveRegion="polite" android:textAppearance="?attr/textAppearanceBodyLarge"/>
+
+            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:scrollbars="none">
+                <com.google.android.material.chip.ChipGroup android:id="@+id/suggestions"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:paddingStart="16dp" android:paddingEnd="16dp" app:singleLine="true"/>
+            </HorizontalScrollView>
+
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/typedLayout"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:endIconMode="custom" app:endIconDrawable="@drawable/ic_open">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/typed" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:inputType="text"
-                    android:imeOptions="actionSearch" android:singleLine="true"/>
+                android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_marginTop="8dp"
+                app:boxCornerRadiusTopStart="28dp" app:boxCornerRadiusTopEnd="28dp"
+                app:boxCornerRadiusBottomStart="28dp" app:boxCornerRadiusBottomEnd="28dp"
+                app:startIconDrawable="@drawable/ic_search"
+                app:endIconMode="custom" app:endIconDrawable="@drawable/ic_send"
+                app:endIconContentDescription="Search">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/typed"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="text" android:imeOptions="actionSearch" android:singleLine="true"/>
             </com.google.android.material.textfield.TextInputLayout>
 
-            <LinearLayout android:id="@+id/cards"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:layout_marginTop="8dp"/>
+            <TextView android:id="@+id/matchesTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginStart="20dp" android:layout_marginTop="20dp" android:visibility="gone"
+                android:textColor="?attr/colorPrimary" android:textAppearance="?attr/textAppearanceTitleMedium"/>
 
-            <TextView android:id="@+id/updated"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:gravity="center" android:layout_marginTop="24dp"
+            <LinearLayout android:id="@+id/cards" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="16dp"/>
+
+            <TextView android:id="@+id/updated" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center" android:layout_marginTop="28dp"
                 android:textAppearance="?attr/textAppearanceBodySmall"/>
-            <TextView android:id="@+id/credit"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:gravity="center" android:layout_marginTop="8dp"
-                android:textColor="?attr/colorPrimary"
+            <TextView android:id="@+id/credit" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center" android:layout_marginTop="6dp" android:textColor="?attr/colorPrimary"
                 android:textAppearance="?attr/textAppearanceLabelLarge"/>
-            <TextView android:id="@+id/version"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:gravity="center" android:layout_marginTop="8dp"
+            <TextView android:id="@+id/version" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center" android:layout_marginTop="6dp"
                 android:textAppearance="?attr/textAppearanceBodySmall"/>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/fab"
-        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:id="@+id/fab" android:layout_width="wrap_content" android:layout_height="64dp"
         android:layout_gravity="bottom|center_horizontal" android:layout_margin="24dp"
-        android:text="Speak" app:icon="@drawable/ic_mic"/>
+        android:text="Speak" android:textSize="18sp" app:icon="@drawable/ic_mic" app:iconSize="28dp"/>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

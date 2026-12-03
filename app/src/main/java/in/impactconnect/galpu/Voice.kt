@@ -24,6 +24,9 @@ class Voice(private val ctx: Context) {
     @Volatile var modelName: String = ""
         private set
     @Volatile private var recording = false
+    /** Current mic level 0..1 for the waveform. */
+    @Volatile var level: Float = 0f
+        private set
     private var recordThread: Thread? = null
     private val samples = ArrayList<ShortArray>()
 
@@ -63,11 +66,16 @@ class Voice(private val ctx: Context) {
             var total = 0
             while (recording && total < RATE * MAX_SECONDS) {
                 val n = rec.read(buf, 0, buf.size)
-                if (n > 0) { samples.add(buf.copyOf(n)); total += n } else if (n < 0) break
+                if (n > 0) {
+                    samples.add(buf.copyOf(n)); total += n
+                    var sum = 0.0; for (i in 0 until n) { val v = buf[i] / 32768.0; sum += v * v }
+                    level = Math.min(1.0, Math.sqrt(sum / n) * 6.0).toFloat()
+                } else if (n < 0) break
             }
             try { rec.stop() } catch (_: Exception) {}
             rec.release()
             recording = false
+            level = 0f
         }.also { it.start() }
         return true
     }
