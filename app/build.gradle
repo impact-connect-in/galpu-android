@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'in.impactconnect.galpu'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "in.impactconnect.galpu"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "0.1.0"
+    }
+    signingConfigs {
+        testrelease {
+            // Throwaway key for test APKs only. The F-Droid build is signed by F-Droid.
+            def ks = System.getenv('GALPU_TEST_KEYSTORE')
+            if (ks) {
+                storeFile file(ks); storePassword 'galputest'; keyAlias 'galpu'; keyPassword 'galputest'
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('GALPU_TEST_KEYSTORE')) signingConfig signingConfigs.testrelease
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    kotlinOptions { jvmTarget = '1.8' }
+    aaptOptions { noCompress 'bin', 'json' }
+    dependenciesInfo { includeInApk = false; includeInBundle = false }
+}
+
+dependencies {
+    implementation project(':lib')
+}
