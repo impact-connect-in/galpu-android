@@ -3,30 +3,34 @@ package `in`.impactconnect.galpu
 import android.Manifest
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
+import android.text.TextUtils
 import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
-import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
-import androidx.core.widget.NestedScrollView
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
@@ -35,62 +39,93 @@ import java.util.Locale
 
 class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private val ui = Handler(Looper.getMainLooper())
-
+    private lateinit var prefs: Prefs
     private lateinit var feed: Feed
     private lateinit var voice: Voice
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var lang = "en"
     private var busy = false
-    private var pulseAnim: ObjectAnimator? = null
+    private var obPage = 0
+    private var idleAnim: ObjectAnimator? = null
+    private var birdAnim: ObjectAnimator? = null
+    private val bookmarkButtons = ArrayList<Pair<String, MaterialButton>>()
 
-    private lateinit var status: TextView
+    private lateinit var chatScroll: ScrollView
+    private lateinit var chat: LinearLayout
+    private lateinit var hero: View
+    private lateinit var heroRing: View
+    private lateinit var heroBird: View
     private lateinit var greeting: TextView
     private lateinit var tagline: TextView
-    private lateinit var updated: TextView
-    private lateinit var credit: TextView
-    private lateinit var matchesTitle: TextView
-    private lateinit var fab: ExtendedFloatingActionButton
+    private lateinit var recentTitle: TextView
+    private lateinit var recentChips: ChipGroup
+    private lateinit var suggestions: ChipGroup
+    private lateinit var listenStrip: View
+    private lateinit var wave: WaveView
+    private lateinit var listenLabel: TextView
+    private lateinit var progress: LinearProgressIndicator
     private lateinit var typed: TextInputEditText
     private lateinit var typedLayout: TextInputLayout
-    private lateinit var cards: LinearLayout
-    private lateinit var scroll: NestedScrollView
-    private lateinit var progress: LinearProgressIndicator
-    private lateinit var suggestions: ChipGroup
-    private lateinit var wave: WaveView
-    private lateinit var pulse: View
-    private lateinit var bird: View
-    private lateinit var toggle: MaterialButtonToggleGroup
+    private lateinit var fab: FloatingActionButton
+    private lateinit var nav: BottomNavigationView
+    private lateinit var paneAsk: View
+    private lateinit var paneSaved: View
+    private lateinit var paneSettings: View
 
     private fun s(k: String) = Strings.t(lang, k)
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    private fun <T : View> v(id: Int): T = findViewById(id)
+
+    override fun attachBaseContext(base: Context) {
+        val large = base.getSharedPreferences("galpu", MODE_PRIVATE).getBoolean("large", false)
+        if (large) {
+            val c = Configuration(base.resources.configuration)
+            c.fontScale = c.fontScale * 1.2f
+            super.attachBaseContext(base.createConfigurationContext(c))
+        } else super.attachBaseContext(base)
+    }
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         setContentView(R.layout.activity_main)
+        prefs = Prefs(this); lang = prefs.lang
         feed = Feed(this); voice = Voice(this)
 
-        status = findViewById(R.id.status); greeting = findViewById(R.id.greeting)
-        tagline = findViewById(R.id.tagline); updated = findViewById(R.id.updated)
-        credit = findViewById(R.id.credit); matchesTitle = findViewById(R.id.matchesTitle)
-        fab = findViewById(R.id.fab); typed = findViewById(R.id.typed)
-        typedLayout = findViewById(R.id.typedLayout); cards = findViewById(R.id.cards)
-        scroll = findViewById(R.id.scroll); progress = findViewById(R.id.progress)
-        suggestions = findViewById(R.id.suggestions); wave = findViewById(R.id.wave)
-        pulse = findViewById(R.id.pulse); bird = findViewById(R.id.bird)
-        toggle = findViewById(R.id.langToggle)
+        chatScroll = v(R.id.chatScroll); chat = v(R.id.chat); hero = v(R.id.hero)
+        heroRing = v(R.id.heroRing); heroBird = v(R.id.heroBird)
+        greeting = v(R.id.greeting); tagline = v(R.id.tagline)
+        recentTitle = v(R.id.recentTitle); recentChips = v(R.id.recentChips); suggestions = v(R.id.suggestions)
+        listenStrip = v(R.id.listenStrip); wave = v(R.id.wave); listenLabel = v(R.id.listenLabel)
+        progress = v(R.id.progress); typed = v(R.id.typed); typedLayout = v(R.id.typedLayout)
+        fab = v(R.id.fab); nav = v(R.id.nav)
+        paneAsk = v(R.id.paneAsk); paneSaved = v(R.id.paneSaved); paneSettings = v(R.id.paneSettings)
 
-        toggle.check(R.id.btnEn)
-        toggle.addOnButtonCheckedListener { _, id, checked ->
-            if (checked) setLang(if (id == R.id.btnHi) "hi" else "en")
-        }
-        findViewById<ImageButton>(R.id.btnRefresh).setOnClickListener { autoRefresh(true) }
-        findViewById<ImageButton>(R.id.btnVoice).setOnClickListener { offerBetter() }
         fab.setOnClickListener { it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); onMic() }
-        typed.setOnEditorActionListener { _, a, _ -> if (a == EditorInfo.IME_ACTION_SEARCH) { submitTyped(); true } else false }
+        typed.setOnEditorActionListener { _, a, _ -> if (a == EditorInfo.IME_ACTION_SEND) { submitTyped(); true } else false }
         typedLayout.setEndIconOnClickListener { submitTyped() }
+        v<ImageButton>(R.id.btnRefresh).setOnClickListener { autoRefresh(true) }
+        v<MaterialButton>(R.id.btnRefresh2).setOnClickListener { autoRefresh(true) }
+        v<MaterialButton>(R.id.btnVoice).setOnClickListener { offerBetter() }
+        v<MaterialButton>(R.id.btnClear).setOnClickListener {
+            prefs.clearData(); refreshLabels(); snack(s("cleared"))
+        }
+        nav.setOnItemSelectedListener {
+            showPane(when (it.itemId) { R.id.nav_saved -> 1; R.id.nav_settings -> 2; else -> 0 }); true
+        }
 
+        // settings toggles
+        val setLang = v<MaterialButtonToggleGroup>(R.id.setLang)
+        setLang.check(if (lang == "hi") R.id.sHi else R.id.sEn)
+        setLang.addOnButtonCheckedListener { _, id, ok -> if (ok) changeLang(if (id == R.id.sHi) "hi" else "en") }
+        val setSize = v<MaterialButtonToggleGroup>(R.id.setSize)
+        setSize.check(if (prefs.large) R.id.szL else R.id.szN)
+        setSize.addOnButtonCheckedListener { _, id, ok ->
+            if (ok) { val l = id == R.id.szL; if (l != prefs.large) { prefs.large = l; recreate() } }
+        }
+
+        setupOnboarding()
         refreshLabels()
-        status.text = s("loading_model")
         tts = TextToSpeech(this, this)
         Thread {
             feed.load()
@@ -101,47 +136,150 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }.start()
     }
 
-    private fun snack(m: String) = Snackbar.make(findViewById(R.id.scroll), m, Snackbar.LENGTH_LONG).setAnchorView(fab).show()
+    override fun onResume() { super.onResume(); startIdle() }
+    override fun onPause() { stopIdle(); super.onPause() }
 
+    private fun snack(m: String) = Snackbar.make(v(R.id.nav), m, Snackbar.LENGTH_LONG).setAnchorView(v<View>(R.id.nav)).show()
+
+    // ---------- labels ----------
     private fun refreshLabels() {
         val hi = lang == "hi"
         greeting.text = s("greeting")
         tagline.text = s("tagline")
-        tagline.setLineSpacing(0f, if (hi) 1.2f else 1f)
-        status.setLineSpacing(0f, if (hi) 1.25f else 1f)
-        status.textSize = if (hi) 18f else 16f
+        val sp = if (hi) 1.25f else 1f
+        tagline.setLineSpacing(0f, sp)
         typedLayout.hint = s("type_hint")
-        typedLayout.setEndIconContentDescription(s("search"))
-        updated.text = s("updated") + ": " + feed.updatedLabel + " · " + feed.items.size
-        credit.text = s("credit")
-        val vn = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "?" }
-        findViewById<TextView>(R.id.version).text = "v$vn (Material 3 UI)"
-        findViewById<ImageButton>(R.id.btnRefresh).contentDescription = s("refresh")
-        findViewById<ImageButton>(R.id.btnVoice).contentDescription = s("voice_better")
-        matchesTitle.text = s("matches")
-        if (voice.isRecording()) { fab.text = s("send"); fab.setIconResource(R.drawable.ic_stop) }
-        else { fab.text = s("speak"); fab.setIconResource(R.drawable.ic_mic) }
+        typedLayout.setEndIconContentDescription(s("send_desc"))
+        fab.contentDescription = if (voice.isRecording()) s("stop_desc") else s("mic_desc")
+        nav.menu.findItem(R.id.nav_ask).title = s("nav_ask")
+        nav.menu.findItem(R.id.nav_saved).title = s("nav_saved")
+        nav.menu.findItem(R.id.nav_settings).title = s("nav_settings")
+        v<ImageButton>(R.id.btnRefresh).contentDescription = s("refresh_list")
+
+        // hero chips
+        val rec = prefs.recent()
+        recentTitle.text = s("recent")
+        recentTitle.visibility = if (rec.isEmpty()) View.GONE else View.VISIBLE
+        recentChips.visibility = recentTitle.visibility
+        recentChips.removeAllViews()
+        rec.take(4).forEach { q -> recentChips.addView(askChip(q, R.drawable.ic_search)) }
         suggestions.removeAllViews()
-        for (k in listOf("s1", "s2", "s3", "s4")) {
-            val label = s(k)
-            suggestions.addView(Chip(this, null, com.google.android.material.R.attr.chipStyle).apply {
-                text = label
-                setChipIconResource(R.drawable.ic_search)
-                isChipIconVisible = true
-                minHeight = (48 * resources.displayMetrics.density).toInt()
-                setOnClickListener { typed.setText(label); answer(label) }
-            })
+        listOf("s1", "s2", "s3", "s4").forEach { k -> suggestions.addView(askChip(s(k), R.drawable.ic_mic)) }
+
+        // saved pane
+        v<TextView>(R.id.savedTitle).text = s("saved_title")
+        v<TextView>(R.id.savedEmptyText).text = s("saved_empty")
+        renderSaved()
+
+        // settings pane
+        v<TextView>(R.id.setLangT).text = s("set_lang")
+        v<TextView>(R.id.setSizeT).text = s("set_text")
+        v<MaterialButton>(R.id.szN).text = s("size_normal")
+        v<MaterialButton>(R.id.szL).text = s("size_large")
+        v<TextView>(R.id.setVoiceT).text = s("set_voice")
+        v<TextView>(R.id.voiceState).text = if (voice.betterVoiceInstalled()) s("voice_base") else s("voice_small")
+        v<MaterialButton>(R.id.btnVoice).text = s("voice_better")
+        v<MaterialButton>(R.id.btnRefresh2).text = s("refresh_list")
+        v<TextView>(R.id.updated).text = s("updated") + ": " + feed.updatedLabel + " · " + feed.items.size
+        v<TextView>(R.id.setDataT).text = s("set_data")
+        v<MaterialButton>(R.id.btnClear).text = s("clear_hist")
+        v<TextView>(R.id.aboutT).text = s("about")
+        v<TextView>(R.id.aboutBody).text = s("about_body")
+        v<TextView>(R.id.credit).text = s("credit")
+        val vn = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "?" }
+        v<TextView>(R.id.version).text = "v$vn"
+        if (hi) {
+            v<TextView>(R.id.aboutBody).setLineSpacing(0f, 1.25f)
         }
-        if (!busy && !voice.isRecording() && cards.childCount == 0) status.text = if (voice.ready()) s("hello") else s("loading_model")
     }
 
-    private fun setLang(l: String) {
-        lang = l
+    private fun askChip(label: String, icon: Int): Chip =
+        Chip(this, null, com.google.android.material.R.attr.chipStyle).apply {
+            text = label; setChipIconResource(icon); isChipIconVisible = true
+            minHeight = dp(48)
+            setOnClickListener { ask(label) }
+        }
+
+    private fun changeLang(l: String) {
+        if (l == lang) return
+        lang = l; prefs.lang = l
         applyTtsLocale()
-        cards.removeAllViews(); matchesTitle.visibility = View.GONE
+        clearChat()
         refreshLabels()
     }
 
+    // ---------- panes ----------
+    private fun showPane(i: Int) {
+        val panes = listOf(paneAsk, paneSaved, paneSettings)
+        panes.forEachIndexed { idx, p ->
+            if (idx == i) {
+                if (p.visibility != View.VISIBLE) { p.alpha = 0f; p.visibility = View.VISIBLE; p.animate().alpha(1f).setDuration(180).start() }
+            } else p.visibility = View.GONE
+        }
+        if (i == 1) renderSaved()
+        if (i == 2) refreshLabels()
+    }
+
+    override fun onBackPressed() {
+        if (v<View>(R.id.onboarding).visibility == View.VISIBLE) return
+        if (nav.selectedItemId != R.id.nav_ask) nav.selectedItemId = R.id.nav_ask else super.onBackPressed()
+    }
+
+    // ---------- onboarding ----------
+    private fun setupOnboarding() {
+        val ob = v<View>(R.id.onboarding)
+        if (prefs.onboarded) { ob.visibility = View.GONE; return }
+        ob.visibility = View.VISIBLE
+        val g = v<MaterialButtonToggleGroup>(R.id.obLang)
+        g.check(if (lang == "hi") R.id.oHi else R.id.oEn)
+        g.addOnButtonCheckedListener { _, id, ok ->
+            if (ok) { lang = if (id == R.id.oHi) "hi" else "en"; prefs.lang = lang; applyTtsLocale(); renderOb(); refreshLabels() }
+        }
+        v<MaterialButton>(R.id.obNext).setOnClickListener {
+            if (obPage < 2) { obPage++; renderOb(true) } else finishOnboarding()
+        }
+        v<MaterialButton>(R.id.obSkip).setOnClickListener { finishOnboarding() }
+        renderOb()
+    }
+
+    private fun renderOb(animate: Boolean = false) {
+        val k = "ob${obPage + 1}"
+        val t = v<TextView>(R.id.obTitle); val b = v<TextView>(R.id.obBody)
+        t.text = s(k + "_t"); b.text = s(k + "_b")
+        b.setLineSpacing(0f, if (lang == "hi") 1.25f else 1f)
+        v<MaterialButton>(R.id.obNext).text = if (obPage == 2) s("start") else s("next")
+        v<MaterialButton>(R.id.obSkip).text = s("skip")
+        val dots = v<LinearLayout>(R.id.obDots); dots.removeAllViews()
+        for (i in 0 until 3) {
+            val d = View(this)
+            d.background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(if (i == obPage) themeColor(com.google.android.material.R.attr.colorPrimary) else themeColor(com.google.android.material.R.attr.colorOutlineVariant))
+            }
+            dots.addView(d, LinearLayout.LayoutParams(dp(if (i == obPage) 12 else 8), dp(if (i == obPage) 12 else 8)).apply { marginStart = dp(4); marginEnd = dp(4) })
+        }
+        if (animate) {
+            val bird = v<View>(R.id.obBird)
+            bird.translationY = dp(24).toFloat(); bird.alpha = 0f
+            bird.animate().translationY(0f).alpha(1f).setDuration(280).start()
+            t.alpha = 0f; b.alpha = 0f
+            t.animate().alpha(1f).setDuration(280).start(); b.animate().alpha(1f).setDuration(280).start()
+        }
+    }
+
+    private fun themeColor(attr: Int): Int {
+        val tv = android.util.TypedValue(); theme.resolveAttribute(attr, tv, true); return tv.data
+    }
+
+    private fun finishOnboarding() {
+        prefs.onboarded = true
+        val ob = v<View>(R.id.onboarding)
+        ob.animate().alpha(0f).setDuration(220).withEndAction { ob.visibility = View.GONE; ob.alpha = 1f }.start()
+        v<MaterialButtonToggleGroup>(R.id.setLang).check(if (lang == "hi") R.id.sHi else R.id.sEn)
+        refreshLabels()
+    }
+
+    // ---------- TTS ----------
     override fun onInit(code: Int) { ttsReady = code == TextToSpeech.SUCCESS; applyTtsLocale() }
 
     private fun applyTtsLocale() {
@@ -161,104 +299,160 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "galpu")
     }
 
-    // ---- listening state: bird pulse + live waveform ----
+    // ---------- hero + listening animation ----------
+    private fun startIdle() {
+        if (idleAnim != null || hero.visibility != View.VISIBLE) return
+        idleAnim = ObjectAnimator.ofFloat(heroRing, View.SCALE_X, 0.94f, 1.04f).apply {
+            duration = 1800; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
+            addUpdateListener { heroRing.scaleY = heroRing.scaleX }
+            start()
+        }
+    }
+
+    private fun stopIdle() { idleAnim?.cancel(); idleAnim = null }
+
     private val levelTick = object : Runnable {
         override fun run() {
             if (!voice.isRecording()) return
             wave.push(voice.level)
-            pulse.scaleX = 1f + voice.level * 0.25f; pulse.scaleY = pulse.scaleX
+            val sc = 1f + voice.level * 0.2f
+            heroBird.scaleX = sc; heroBird.scaleY = sc
             ui.postDelayed(this, 80)
         }
     }
 
     private fun setListening(on: Boolean) {
+        fab.setImageResource(if (on) R.drawable.ic_stop else R.drawable.ic_mic)
+        fab.contentDescription = if (on) s("stop_desc") else s("mic_desc")
         if (on) {
-            wave.visibility = View.VISIBLE; wave.clear()
-            pulse.alpha = 1f
-            pulseAnim = ObjectAnimator.ofFloat(bird, View.SCALE_X, 1f, 1.06f).apply {
-                duration = 600; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
-                interpolator = AccelerateDecelerateInterpolator()
-                addUpdateListener { bird.scaleY = bird.scaleX }
-                start()
-            }
+            listenStrip.visibility = View.VISIBLE; wave.clear()
+            listenLabel.text = s("tap_stop")
             ui.post(levelTick)
         } else {
-            pulseAnim?.cancel(); bird.scaleX = 1f; bird.scaleY = 1f
-            pulse.alpha = 0f; pulse.scaleX = 1f; pulse.scaleY = 1f
-            wave.visibility = View.GONE
+            listenStrip.visibility = View.GONE
+            heroBird.scaleX = 1f; heroBird.scaleY = 1f
         }
     }
 
+    // ---------- mic ----------
     private fun onMic() {
         if (busy) return
-        if (!voice.ready()) { status.text = s("loading_model"); return }
+        if (!voice.ready()) { snack(s("loading_model")); return }
         if (voice.isRecording()) { finishRecording(); return }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 7); return
         }
         tts?.stop()
         if (voice.start()) {
-            refreshLabels(); status.text = s("tap_stop")
             setListening(true)
             ui.postDelayed({ if (voice.isRecording()) finishRecording() }, (Voice.MAX_SECONDS * 1000L) + 500)
-        } else status.text = s("nothing_heard")
+        } else snack(s("nothing_heard"))
     }
 
     override fun onRequestPermissionsResult(rc: Int, p: Array<out String>, r: IntArray) {
         super.onRequestPermissionsResult(rc, p, r)
         if (rc == 7) {
-            if (r.isNotEmpty() && r[0] == PackageManager.PERMISSION_GRANTED) onMic()
-            else { status.text = s("mic_denied"); snack(s("mic_denied")) }
+            if (r.isNotEmpty() && r[0] == PackageManager.PERMISSION_GRANTED) onMic() else snack(s("mic_denied"))
         }
     }
 
     private fun finishRecording() {
         val audio = voice.stop()
         setListening(false)
-        if (audio == null) { refreshLabels(); status.text = s("nothing_heard"); snack(s("nothing_heard")); return }
+        if (audio == null) { snack(s("nothing_heard")); return }
         busy = true
-        refreshLabels()
-        status.text = s("thinking")
-        progress.visibility = View.VISIBLE
+        val typing = addGalpu(null, typing = true)
         val l = lang
         Thread {
             val text = try { voice.transcribe(audio, l).trim() } catch (e: Throwable) { "" }
-            ui.post { busy = false; progress.visibility = View.GONE; refreshLabels(); answer(text) }
+            ui.post {
+                busy = false
+                chat.removeView(typing)
+                if (text.isBlank()) { snack(s("nothing_heard")); if (chat.childCount <= 1) hero.visibility = View.VISIBLE }
+                else ask(text, instant = true)
+            }
         }.start()
     }
 
     private fun submitTyped() {
         val q = typed.text.toString().trim()
         if (q.isEmpty()) return
-        answer(q)
+        typed.setText("")
+        ask(q)
     }
 
-    private fun answer(text: String) {
-        cards.removeAllViews()
-        matchesTitle.visibility = View.GONE
-        if (text.isBlank()) { status.text = s("nothing_heard"); snack(s("nothing_heard")); return }
-        val (_, top) = Matcher.top(text, feed.items)
+    // ---------- chat ----------
+    private fun clearChat() {
+        while (chat.childCount > 1) chat.removeViewAt(1)
+        hero.visibility = View.VISIBLE
+        startIdle()
+    }
+
+    private fun appear(view: View, delay: Long = 0) {
+        view.alpha = 0f; view.translationY = dp(20).toFloat()
+        view.animate().alpha(1f).translationY(0f).setStartDelay(delay).setDuration(260).start()
+    }
+
+    private fun addUser(text: String): View {
+        val row = LayoutInflater.from(this).inflate(R.layout.bubble_user, chat, false)
+        row.findViewById<TextView>(R.id.text).text = text
+        if (lang == "hi") row.findViewById<TextView>(R.id.text).setLineSpacing(0f, 1.2f)
+        chat.addView(row); appear(row)
+        return row
+    }
+
+    private fun addGalpu(text: String?, typing: Boolean = false): View {
+        stopIdle(); hero.visibility = View.GONE
+        val row = LayoutInflater.from(this).inflate(R.layout.bubble_galpu, chat, false)
+        val tv = row.findViewById<TextView>(R.id.text)
+        if (typing) { tv.visibility = View.GONE; row.findViewById<View>(R.id.dots).visibility = View.VISIBLE }
+        else { tv.text = text; if (lang == "hi") tv.setLineSpacing(0f, 1.2f) }
+        chat.addView(row); appear(row)
+        scrollToBottom()
+        return row
+    }
+
+    private fun scrollToBottom() { chatScroll.post { chatScroll.fullScroll(View.FOCUS_DOWN) } }
+
+    private fun ask(text: String, instant: Boolean = false) {
+        stopIdle(); hero.visibility = View.GONE
+        nav.selectedItemId = R.id.nav_ask
+        tts?.stop()
+        addUser(text)
+        prefs.addRecent(text)
+        val typing = addGalpu(null, typing = true)
+        scrollToBottom()
+        ui.postDelayed({
+            chat.removeView(typing)
+            reply(text)
+            refreshLabels()
+        }, if (instant) 350L else 600L)
+    }
+
+    private fun reply(text: String) {
+        val (q, top) = Matcher.top(text, feed.items)
         if (top.isEmpty()) {
-            status.text = s("you_said") + ": \"" + text + "\""
-            cards.addView(emptyState())
+            val row = addGalpu(s("no_match"))
+            val holder = row.findViewById<ChipGroup>(R.id.chipsHolder)
+            holder.visibility = View.VISIBLE
+            listOf("s1", "s2", "s3", "s4").forEach { k -> holder.addView(askChip(s(k), R.drawable.ic_search)) }
             speak(s("no_match"))
             return
         }
-        status.text = s("you_said") + ": \"" + text + "\""
-        matchesTitle.visibility = View.VISIBLE
-        top.forEach { cards.addView(card(it)) }
+        val d = Strings.describe(lang, q)
+        val line = if (d.isEmpty()) String.format(s("found_any"), top.size) else String.format(s("found"), top.size, d)
+        val row = addGalpu(line)
+        val holder = row.findViewById<LinearLayout>(R.id.cardsHolder)
+        top.forEachIndexed { i, o ->
+            val c = card(o, holder)
+            holder.addView(c); appear(c, 120L * (i + 1))
+        }
         val o = top[0]
-        speak(s("opener") + " " + s("spoken_top") + ": " + o.title + ". " + o.org + ". " + s("deadline") + ": " + o.deadline + ". " + s("spoken_rest"))
-        scroll.post { scroll.smoothScrollTo(0, matchesTitle.top - 16) }
+        speak(line + " " + s("spoken_top") + ": " + o.title + ". " + o.org + ". " + s("deadline") + ": " + o.deadline + ". " + s("spoken_rest"))
+        chatScroll.post { chatScroll.smoothScrollTo(0, row.top) }
     }
 
-    private fun emptyState(): View {
-        val v = LayoutInflater.from(this).inflate(R.layout.item_empty, cards, false)
-        v.findViewById<TextView>(R.id.emptyTitle).text = s("empty_title")
-        v.findViewById<TextView>(R.id.emptyBody).text = s("no_match")
-        return v
-    }
-
+    // ---------- cards ----------
     private fun shortDeadline(d: String): Pair<String, String> {
         if (d.startsWith("closes ")) return Pair(s("closes") + " " + d.removePrefix("closes "), "")
         if (d.startsWith("No closing")) return Pair(s("no_date"), d)
@@ -269,46 +463,107 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun chip(text: String, icon: Int): Chip =
         Chip(this, null, com.google.android.material.R.attr.chipStyle).apply {
             this.text = text; setChipIconResource(icon); isChipIconVisible = true
-            isClickable = false; isCheckable = false; maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
+            isClickable = false; isCheckable = false; maxLines = 1; ellipsize = TextUtils.TruncateAt.END
         }
 
-    private fun card(o: Opp): View {
-        val v = LayoutInflater.from(this).inflate(R.layout.item_card, cards, false)
-        v.findViewById<TextView>(R.id.org).text = o.org
-        v.findViewById<TextView>(R.id.title).text = o.title
-        val (dl, note) = shortDeadline(o.deadline)
-        val chips = v.findViewById<ChipGroup>(R.id.chips)
-        if (o.type.isNotEmpty()) chips.addView(chip(o.type.take(28), R.drawable.ic_label))
-        if (o.place.isNotEmpty()) chips.addView(chip(o.place.take(24), R.drawable.ic_place))
-        chips.addView(chip(dl, R.drawable.ic_event))
-        v.findViewById<TextView>(R.id.who).text = o.who
-        v.findViewById<TextView>(R.id.note).apply { if (note.isNotEmpty()) { text = note; visibility = View.VISIBLE } }
-        v.findViewById<MaterialButton>(R.id.open).apply {
-            text = s("open")
-            setOnClickListener {
-                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(o.link))) } catch (e: Exception) { snack(o.link) }
-            }
-        }
-        v.findViewById<MaterialButton>(R.id.listen).apply {
-            contentDescription = s("listen")
-            setOnClickListener { speak(o.title + ". " + o.org + ". " + s("who") + ": " + o.who + ". " + s("deadline") + ": " + o.deadline) }
-        }
-        v.findViewById<MaterialButton>(R.id.share).apply {
-            contentDescription = s("share")
-            setOnClickListener {
-                val i = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, o.title + " (" + o.org + ")\n" + s("deadline") + ": " + o.deadline + "\n" + o.link + "\n\n" + s("share_intro"))
-                }
-                startActivity(Intent.createChooser(i, s("share")))
-            }
-        }
-        return v
+    private fun fillChips(g: ChipGroup, o: Opp) {
+        val (dl, _) = shortDeadline(o.deadline)
+        if (o.type.isNotEmpty()) g.addView(chip(o.type.take(28), R.drawable.ic_label))
+        if (o.place.isNotEmpty()) g.addView(chip(o.place.take(24), R.drawable.ic_place))
+        g.addView(chip(dl, R.drawable.ic_event))
     }
 
+    private fun openLink(o: Opp) {
+        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(o.link))) } catch (e: Exception) { snack(o.link) }
+    }
+
+    private fun shareOpp(o: Opp) {
+        val i = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, o.title + " (" + o.org + ")\n" + s("deadline") + ": " + o.deadline + "\n" + o.link + "\n\n" + s("share_intro"))
+        }
+        startActivity(Intent.createChooser(i, s("share")))
+    }
+
+    private fun listenOpp(o: Opp) =
+        speak(o.title + ". " + o.org + ". " + s("who") + ": " + o.who + ". " + s("deadline") + ": " + o.deadline)
+
+    private fun bookmarkIcon(btn: MaterialButton, saved: Boolean) {
+        btn.setIconResource(if (saved) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border)
+        btn.contentDescription = if (saved) s("unsave") else s("save")
+    }
+
+    private fun refreshBookmarks() {
+        bookmarkButtons.removeAll { !it.second.isAttachedToWindow }
+        val saved = prefs.saved().map { it.link }.toSet()
+        bookmarkButtons.forEach { bookmarkIcon(it.second, it.first in saved) }
+    }
+
+    private fun toggleSave(o: Opp) {
+        val now = prefs.toggleSaved(o)
+        snack(if (now) s("saved_added") else s("saved_removed"))
+        refreshBookmarks()
+        if (paneSaved.visibility == View.VISIBLE) renderSaved()
+    }
+
+    private fun card(o: Opp, parent: ViewGroup): View {
+        val c = LayoutInflater.from(this).inflate(R.layout.item_card, parent, false)
+        c.findViewById<TextView>(R.id.org).text = o.org
+        c.findViewById<TextView>(R.id.title).text = o.title
+        fillChips(c.findViewById(R.id.chips), o)
+        c.findViewById<TextView>(R.id.who).text = o.who
+        c.findViewById<MaterialButton>(R.id.open).apply { text = s("open"); setOnClickListener { openLink(o) } }
+        c.findViewById<MaterialButton>(R.id.listen).apply { contentDescription = s("listen"); setOnClickListener { listenOpp(o) } }
+        c.findViewById<MaterialButton>(R.id.share).apply { contentDescription = s("share"); setOnClickListener { shareOpp(o) } }
+        c.findViewById<MaterialButton>(R.id.bookmark).apply {
+            bookmarkIcon(this, prefs.isSaved(o.link)); bookmarkButtons.add(Pair(o.link, this))
+            setOnClickListener { toggleSave(o) }
+        }
+        c.setOnClickListener { showSheet(o) }
+        return c
+    }
+
+    private fun renderSaved() {
+        val list = v<LinearLayout>(R.id.savedList)
+        list.removeAllViews()
+        val saved = prefs.saved()
+        v<View>(R.id.savedEmpty).visibility = if (saved.isEmpty()) View.VISIBLE else View.GONE
+        saved.forEach { list.addView(card(it, list)) }
+    }
+
+    // ---------- bottom sheet ----------
+    private fun showSheet(o: Opp) {
+        val dlg = BottomSheetDialog(this)
+        val sh = LayoutInflater.from(this).inflate(R.layout.sheet_detail, null)
+        sh.findViewById<TextView>(R.id.dOrg).text = o.org
+        sh.findViewById<TextView>(R.id.dTitle).text = o.title
+        fillChips(sh.findViewById(R.id.dChips), o)
+        sh.findViewById<TextView>(R.id.dWhoT).text = s("who")
+        sh.findViewById<TextView>(R.id.dWho).text = o.who
+        sh.findViewById<TextView>(R.id.dDlT).text = s("deadline")
+        sh.findViewById<TextView>(R.id.dDl).text = o.deadline
+        sh.findViewById<TextView>(R.id.dHowT).text = s("how_title")
+        val steps = sh.findViewById<TextView>(R.id.dSteps)
+        steps.text = "1. " + s("step1") + "\n2. " + s("step2") + "\n3. " + s("step3") + "\n4. " + s("step4")
+        if (lang == "hi") steps.setLineSpacing(0f, 1.3f)
+        sh.findViewById<MaterialButton>(R.id.dOpen).apply { text = s("open"); setOnClickListener { openLink(o) } }
+        sh.findViewById<MaterialButton>(R.id.dListen).apply { text = s("listen"); setOnClickListener { listenOpp(o) } }
+        sh.findViewById<MaterialButton>(R.id.dShare).apply { text = s("share"); setOnClickListener { shareOpp(o) } }
+        val save = sh.findViewById<MaterialButton>(R.id.dSave)
+        fun upd() {
+            val sv = prefs.isSaved(o.link)
+            save.text = if (sv) s("unsave") else s("save")
+            save.setIconResource(if (sv) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border)
+        }
+        upd()
+        save.setOnClickListener { toggleSave(o); upd() }
+        dlg.setContentView(sh)
+        dlg.show()
+    }
+
+    // ---------- feed + voice model ----------
     private fun autoRefresh(manual: Boolean) {
-        if (manual) { progress.visibility = View.VISIBLE }
+        if (manual) progress.visibility = View.VISIBLE
         Thread {
             val ok = feed.refresh()
             ui.post {
@@ -331,10 +586,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun startDownload() {
         busy = true
-        status.text = s("dl_progress") + " 0%"
         progress.visibility = View.VISIBLE
+        snack(s("dl_progress"))
         Thread {
-            val ok = voice.downloadBetter { p -> ui.post { status.text = s("dl_progress") + " " + p + "%" } }
+            val ok = voice.downloadBetter { }
             ui.post {
                 busy = false; progress.visibility = View.GONE
                 refreshLabels()

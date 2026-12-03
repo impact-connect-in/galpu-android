@@ -14,4 +14,8 @@
         <item name="android:statusBarColor">#0E6B45</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
+    <style name="GalpuCornerFull" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
 </resources>

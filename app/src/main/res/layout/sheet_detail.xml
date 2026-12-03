@@ -1,0 +1,40 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="24dp">
+        <TextView android:id="@+id/dOrg" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="?attr/colorPrimary" android:textAppearance="?attr/textAppearanceLabelLarge"/>
+        <TextView android:id="@+id/dTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textAppearance="?attr/textAppearanceHeadlineSmall"/>
+        <com.google.android.material.chip.ChipGroup android:id="@+id/dChips"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"/>
+        <TextView android:id="@+id/dWhoT" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:textColor="?attr/colorPrimary" android:textAppearance="?attr/textAppearanceTitleSmall"/>
+        <TextView android:id="@+id/dWho" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" android:textAppearance="?attr/textAppearanceBodyLarge"/>
+        <TextView android:id="@+id/dDlT" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:textColor="?attr/colorPrimary" android:textAppearance="?attr/textAppearanceTitleSmall"/>
+        <TextView android:id="@+id/dDl" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" android:textAppearance="?attr/textAppearanceBodyLarge"/>
+        <TextView android:id="@+id/dHowT" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:textColor="?attr/colorPrimary" android:textAppearance="?attr/textAppearanceTitleSmall"/>
+        <TextView android:id="@+id/dSteps" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:lineSpacingMultiplier="1.15" android:textAppearance="?attr/textAppearanceBodyMedium"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/dOpen"
+            android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="20dp"
+            app:icon="@drawable/ic_open"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/dListen"
+                style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="52dp" android:layout_marginEnd="4dp" app:icon="@drawable/ic_volume"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/dShare"
+                style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="52dp" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" app:icon="@drawable/ic_share"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/dSave"
+                style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="52dp" android:layout_marginStart="4dp" app:icon="@drawable/ic_bookmark_border"/>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

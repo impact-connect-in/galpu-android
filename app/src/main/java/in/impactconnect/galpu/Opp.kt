@@ -18,6 +18,10 @@ data class Opp(
     val link: String,
     val closes: String = "" // yyyy-MM-dd when the feed knows it
 ) {
+    fun toJson(): JSONObject = JSONObject().put("title", title).put("org", org).put("type", type)
+        .put("sector", sector).put("place", place).put("who", who).put("deadline", deadline)
+        .put("link", link).put("closes", closes)
+
     fun blob(): String = listOf(title, org, sector, place, who, type).joinToString(" ").lowercase()
 
     fun isOpenToday(): Boolean {
@@ -27,6 +31,10 @@ data class Opp(
     }
 
     companion object {
+        fun fromJson(o: JSONObject) = Opp(o.optString("title"), o.optString("org"), o.optString("type"),
+            o.optString("sector"), o.optString("place"), o.optString("who"), o.optString("deadline"),
+            o.optString("link"), o.optString("closes"))
+
         /** Bundled list: {"items":[{title,org,type,sector,place,who,deadline,link}]} */
         fun parseBundled(json: String): List<Opp> {
             val arr = JSONObject(json).getJSONArray("items")
