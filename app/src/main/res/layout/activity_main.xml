@@ -1,0 +1,93 @@
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
+            android:background="#0E6B45"
+            app:title="Galpu" app:subtitle="Impact Connect"
+            app:titleTextColor="#FFFFFF" app:subtitleTextColor="#D8F0E2"
+            app:navigationIcon="@drawable/ic_logo_small"
+            app:menu="@menu/main"/>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:clipToPadding="false"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="16dp" android:paddingBottom="112dp">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/langGroup"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                app:singleSelection="true" app:selectionRequired="true">
+                <com.google.android.material.chip.Chip android:id="@+id/chipEn"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="English" android:checked="true"/>
+                <com.google.android.material.chip.Chip android:id="@+id/chipHi"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="हिंदी"/>
+            </com.google.android.material.chip.ChipGroup>
+
+            <ImageView android:id="@+id/bird"
+                android:layout_width="96dp" android:layout_height="96dp"
+                android:layout_gravity="center_horizontal" android:layout_marginTop="8dp"
+                android:src="@drawable/ic_galpu" android:contentDescription="Galpu"/>
+
+            <TextView android:id="@+id/tagline"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center" android:layout_marginTop="8dp"
+                android:textAppearance="?attr/textAppearanceTitleMedium"/>
+
+            <TextView android:id="@+id/status"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center" android:layout_marginTop="12dp"
+                android:textAppearance="?attr/textAppearanceBodyLarge"/>
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progress" android:indeterminate="true" android:visibility="gone"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"/>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/typedLayout"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:endIconMode="custom" app:endIconDrawable="@drawable/ic_open">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/typed" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:inputType="text"
+                    android:imeOptions="actionSearch" android:singleLine="true"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <LinearLayout android:id="@+id/cards"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:layout_marginTop="8dp"/>
+
+            <TextView android:id="@+id/updated"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center" android:layout_marginTop="24dp"
+                android:textAppearance="?attr/textAppearanceBodySmall"/>
+            <TextView android:id="@+id/credit"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center" android:layout_marginTop="8dp"
+                android:textColor="?attr/colorPrimary"
+                android:textAppearance="?attr/textAppearanceLabelLarge"/>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fab"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal" android:layout_margin="24dp"
+        android:text="Speak" app:icon="@drawable/ic_mic"/>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -3,6 +3,8 @@ package `in`.impactconnect.galpu
 /** English and Hindi UI text. Add a language by adding a map here. */
 object Strings {
     private val en = mapOf(
+        "speak" to "Speak",
+        "send" to "Send",
         "tagline" to "Ask by voice. Hear the best grants and fellowships.",
         "hello" to "Namaste. Tap the mic and ask, for example: \"I run an education nonprofit in Odisha. What can I apply for?\"",
         "tap_start" to "Tap the mic and speak",
@@ -42,6 +44,8 @@ object Strings {
         "no_tts" to "This phone has no voice for this language, so I will show the text only."
     )
     private val hi = mapOf(
+        "speak" to "बोलिए",
+        "send" to "भेजिए",
         "tagline" to "बोलकर पूछिए। अनुदान और फेलोशिप की जानकारी सुनिए।",
         "hello" to "नमस्ते। माइक दबाइए और पूछिए, जैसे: \"मैं ओडिशा में शिक्षा का एनजीओ चलाता हूँ। मैं किसके लिए आवेदन कर सकता हूँ?\"",
         "tap_start" to "माइक दबाइए और बोलिए",

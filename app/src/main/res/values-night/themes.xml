@@ -1,0 +1,16 @@
+<resources>
+    <style name="Theme.Galpu" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#7FD6A6</item>
+        <item name="colorOnPrimary">#00391F</item>
+        <item name="colorPrimaryContainer">#0E6B45</item>
+        <item name="colorOnPrimaryContainer">#C8EBD8</item>
+        <item name="colorSecondary">#B4CCBB</item>
+        <item name="colorSecondaryContainer">#374B3E</item>
+        <item name="colorOnSecondaryContainer">#D0E8D7</item>
+        <item name="colorSurface">#101512</item>
+        <item name="colorSurfaceVariant">#404943</item>
+        <item name="android:colorBackground">#101512</item>
+        <item name="colorOnSurface">#DFE4DE</item>
+        <item name="android:statusBarColor">#0A3D28</item>
+    </style>
+</resources>
