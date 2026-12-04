@@ -1,0 +1,187 @@
+{
+ "greet": {
+  "en": "Namaste. This is Galpu, the assistant for Impact Connect, in-meet, in-learn and in-self. This call is logged. Which one do you want to know about?",
+  "hi": "नमस्ते। मैं गल्पू हूँ, इम्पैक्ट कनेक्ट, इन-मीट, इन-लर्न और इन-सेल्फ का सहायक। यह कॉल लॉग की जाती है। आप किसके बारे में जानना चाहते हैं?"
+ },
+ "ask": {
+  "en": "Sorry, which one: in-meet, in-learn, in-self or Impact Connect?",
+  "hi": "माफ़ कीजिए, कौन सा: इन-मीट, इन-लर्न, इन-सेल्फ या इम्पैक्ट कनेक्ट?"
+ },
+ "more": {
+  "en": "Say more to hear more, or ask about another one.",
+  "hi": "और सुनने के लिए बोलिए और, या किसी दूसरे के बारे में पूछिए।"
+ },
+ "done": {
+  "en": "That is all I have. Ask about in-meet, in-learn, in-self or Impact Connect, or say bye.",
+  "hi": "मेरे पास इतना ही है। इन-मीट, इन-लर्न, इन-सेल्फ या इम्पैक्ट कनेक्ट के बारे में पूछिए, या बाय बोलिए।"
+ },
+ "end": {
+  "en": "Thank you for calling. Goodbye.",
+  "hi": "कॉल करने के लिए धन्यवाद। नमस्ते।"
+ },
+ "safety": {
+  "en": "I am sorry you are going through this. I cannot help with this on a phone line. Please contact your local emergency services now, or call a person you trust. I am ending this call so you can do that.",
+  "hi": "मुझे दुख है कि आप इससे गुज़र रहे हैं। मैं फ़ोन पर इसमें मदद नहीं कर सकती। कृपया अभी अपनी स्थानीय आपातकालीन सेवा से संपर्क करें, या किसी भरोसेमंद व्यक्ति को फ़ोन करें। मैं यह कॉल समाप्त कर रही हूँ ताकि आप ऐसा कर सकें।"
+ },
+ "safetyWords": [
+  "suicide",
+  "kill myself",
+  "end my life",
+  "want to die",
+  "hurt myself",
+  "self harm",
+  "खुदकुशी",
+  "आत्महत्या",
+  "मरना चाहता",
+  "मरना चाहती",
+  "जान दे",
+  "खुद को खत्म",
+  "చనిపో",
+  "ఆత్మహత్య"
+ ],
+ "byeWords": [
+  " bye ",
+  "goodbye",
+  "thank you",
+  "thanks",
+  " stop ",
+  "बाय",
+  "धन्यवाद",
+  "बस"
+ ],
+ "moreWords": [
+  "more",
+  "next",
+  "और",
+  "आगे"
+ ],
+ "products": [
+  {
+   "id": "in-meet",
+   "kw": [
+    "meet",
+    "compan",
+    "job",
+    "hire",
+    "hiring",
+    "employer",
+    "role",
+    "career",
+    "opening",
+    "नौकरी",
+    "कंपनी",
+    "मीट",
+    "रोज़गार",
+    "रोजगार"
+   ],
+   "say": {
+    "en": [
+     "in-meet helps you search companies and see job matches in India. It has about 26 lakh active registered companies, taken from government open data.",
+     "You save the role you want and see matches from official job postings that were checked. It is not a full job search, and a company record does not mean it is hiring. Apply on the employer's own page. It is free to use for people looking for work.",
+     "Visit in-meet dot in. For complaints, write to grievance at in-meet dot in."
+    ],
+    "hi": [
+     "इन-मीट आपको भारत में कंपनियाँ खोजने और नौकरी के मैच देखने में मदद करता है। इसमें सरकारी ओपन डेटा से लगभग 26 लाख सक्रिय पंजीकृत कंपनियाँ हैं।",
+     "आप अपना पसंदीदा रोल सेव करते हैं और जाँचे गए आधिकारिक जॉब पोस्टिंग से मैच देखते हैं। यह पूरी जॉब सर्च नहीं है, और किसी कंपनी का रिकॉर्ड होने का मतलब यह नहीं कि वह भर्ती कर रही है। आवेदन नियोक्ता के अपने पेज पर करें। नौकरी खोजने वालों के लिए यह मुफ़्त है।",
+     "in-meet dot in पर जाइए। शिकायत के लिए grievance at in-meet dot in पर लिखिए।"
+    ]
+   }
+  },
+  {
+   "id": "in-learn",
+   "kw": [
+    "learn",
+    "student",
+    "course",
+    "scholar",
+    "college",
+    "universit",
+    "exam",
+    "school",
+    "study",
+    "पढ़ाई",
+    "छात्र",
+    "स्कॉलरशिप",
+    "विद्यार्थी",
+    "कॉलेज",
+    "लर्न"
+   ],
+   "say": {
+    "en": [
+     "in-learn is a student companion for careers and scholarships in India. It is made for school, college and university students, and also for parents and institutions.",
+     "You can find your strengths, occupations from the government list, skills, where to learn, and scholarships with their deadlines. It uses official sources only, and the lists were pulled on 15 October 2026. Always check the official site before you apply. It is free for students.",
+     "Visit in-learn dot in, or write to contact at in-learn dot in."
+    ],
+    "hi": [
+     "इन-लर्न भारत में करियर और स्कॉलरशिप के लिए विद्यार्थियों का साथी है। यह स्कूल, कॉलेज और विश्वविद्यालय के विद्यार्थियों के लिए है, और माता-पिता और संस्थानों के लिए भी।",
+     "आप अपनी ताकत, सरकारी सूची के पेशे, कौशल, कहाँ सीखें, और स्कॉलरशिप उनकी अंतिम तारीखों के साथ देख सकते हैं। यह केवल आधिकारिक स्रोत इस्तेमाल करता है, और सूचियाँ 15 अक्टूबर 2026 को ली गई थीं। आवेदन से पहले हमेशा आधिकारिक साइट देखिए। विद्यार्थियों के लिए यह मुफ़्त है।",
+     "in-learn dot in पर जाइए, या contact at in-learn dot in पर लिखिए।"
+    ]
+   }
+  },
+  {
+   "id": "in-self",
+   "kw": [
+    "myself",
+    "self",
+    "stress",
+    "anxi",
+    "lonely",
+    "journal",
+    "mind",
+    "feel",
+    "family problem",
+    "मन",
+    "तनाव",
+    "अकेला",
+    "सेल्फ",
+    "भावना"
+   ],
+   "say": {
+    "en": [
+     "in-self is a private place to understand yourself, in your own words. It is for anyone who feels stuck about family, money, work, mind or relationships.",
+     "It asks questions that help you know yourself, and you choose what to keep or share. It is not a chatbot, and it is not a doctor or a therapist. I cannot give advice about this on a phone call.",
+     "You can find it at in-self dot in."
+    ],
+    "hi": [
+     "इन-सेल्फ अपने आप को अपने शब्दों में समझने की एक निजी जगह है। यह उन सबके लिए है जो परिवार, पैसे, काम, मन या रिश्तों को लेकर अटका हुआ महसूस करते हैं।",
+     "यह ऐसे सवाल पूछता है जो आपको खुद को जानने में मदद करते हैं, और क्या रखना या साझा करना है, यह आप चुनते हैं। यह चैटबॉट नहीं है, और डॉक्टर या थेरेपिस्ट भी नहीं है। मैं फ़ोन पर इस बारे में सलाह नहीं दे सकती।",
+     "आप इसे in-self dot in पर पा सकते हैं।"
+    ]
+   }
+  },
+  {
+   "id": "impact-connect",
+   "kw": [
+    "impact",
+    "ngo",
+    "csr",
+    "volunteer",
+    "fund",
+    "grant",
+    "nonprofit",
+    "fellowship",
+    "donor",
+    "donat",
+    "एनजीओ",
+    "स्वयंसेवक",
+    "अनुदान",
+    "इम्पैक्ट",
+    "इम्पैक्ट",
+    "सीएसआर"
+   ],
+   "say": {
+    "en": [
+     "Impact Connect gives free help for NGOs, CSR and volunteering in India. It lists reviewed routes for nonprofit work, CSR, learning, volunteering and giving.",
+     "You find opportunities, funding and scholarship calls, each with its source and review date. There is also a newsletter on LinkedIn and a WhatsApp community for NGOs. Always check the official source before you act. I cannot promise any funds or jobs.",
+     "Visit impact-connect dot in, or write to hello at impact-connect dot in."
+    ],
+    "hi": [
+     "इम्पैक्ट कनेक्ट भारत में एनजीओ, सीएसआर और स्वयंसेवा के लिए मुफ़्त मदद देता है। इसमें गैर-लाभकारी काम, सीएसआर, सीखने, स्वयंसेवा और दान के जाँचे हुए रास्ते हैं।",
+     "आपको अवसर, फंडिंग और स्कॉलरशिप की कॉल मिलती हैं, हर एक अपने स्रोत और समीक्षा की तारीख के साथ। लिंक्डइन पर एक न्यूज़लेटर और एनजीओ के लिए एक व्हाट्सऐप समुदाय भी है। कुछ करने से पहले हमेशा आधिकारिक स्रोत देखिए। मैं किसी फंड या नौकरी का वादा नहीं कर सकती।",
+     "impact-connect dot in पर जाइए, या hello at impact-connect dot in पर लिखिए।"
+    ]
+   }
+  }
+ ]
+}

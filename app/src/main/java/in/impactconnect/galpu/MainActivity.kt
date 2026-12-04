@@ -117,6 +117,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         typed.setOnEditorActionListener { _, a, _ -> if (a == EditorInfo.IME_ACTION_SEND) { submitTyped(); true } else false }
         typedLayout.setEndIconOnClickListener { submitTyped() }
         v<ImageButton>(R.id.btnRefresh).setOnClickListener { autoRefresh(true) }
+        lineSwitch()
         v<MaterialButton>(R.id.btnRefresh2).setOnClickListener { autoRefresh(true) }
         v<MaterialButton>(R.id.btnVoice).setOnClickListener { offerBetter() }
         v<MaterialButton>(R.id.btnClear).setOnClickListener {
@@ -148,7 +149,25 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }.start()
     }
 
-    override fun onResume() { super.onResume(); startIdle() }
+    /** Galpu Line On/Off on the main screen. Off by default; On needs a chosen SIM and permissions from the Line screen. */
+    private fun lineSwitch() {
+        val sw = v<android.widget.Switch>(R.id.swLine)
+        sw.isChecked = LineService.running
+        sw.setOnCheckedChangeListener { b, on ->
+            if (on == LineService.running) return@setOnCheckedChangeListener
+            val i = android.content.Intent(this, LineService::class.java)
+            if (!on) { stopService(i); return@setOnCheckedChangeListener }
+            val need = listOf(android.Manifest.permission.RECORD_AUDIO, android.Manifest.permission.READ_PHONE_STATE, android.Manifest.permission.ANSWER_PHONE_CALLS)
+            if (prefs.lineSubId < 0 || need.any { checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED }) {
+                b.isChecked = false
+                startActivity(android.content.Intent(this, LineActivity::class.java))
+                return@setOnCheckedChangeListener
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+        }
+    }
+
+    override fun onResume() { super.onResume(); startIdle(); runCatching { v<android.widget.Switch>(R.id.swLine).let { it.isChecked = LineService.running } } }
     override fun onPause() { stopIdle(); convoStop(); super.onPause() }
 
     private fun snack(m: String) = Snackbar.make(v(R.id.nav), m, Snackbar.LENGTH_LONG).setAnchorView(v<View>(R.id.nav)).show()

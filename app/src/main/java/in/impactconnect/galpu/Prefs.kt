@@ -15,6 +15,34 @@ class Prefs(ctx: Context) {
     var large: Boolean
         get() = sp.getBoolean("large", false)
         set(v) = sp.edit().putBoolean("large", v).apply()
+    // Galpu Line (0.8.0-test). Every privacy switch is OFF until the user turns it on.
+    var lineSubId: Int
+        get() = sp.getInt("line_sub", -1)
+        set(v) = sp.edit().putInt("line_sub", v).apply()
+    var lineSimLabel: String
+        get() = sp.getString("line_sim_label", "") ?: ""
+        set(v) = sp.edit().putString("line_sim_label", v).apply()
+    var lineReal: Boolean
+        get() = sp.getBoolean("line_real", false)
+        set(v) = sp.edit().putBoolean("line_real", v).apply()
+    var logNumber: Boolean
+        get() = sp.getBoolean("log_number", false)
+        set(v) = sp.edit().putBoolean("log_number", v).apply()
+    var logRepeat: Boolean
+        get() = sp.getBoolean("log_repeat", false)
+        set(v) = sp.edit().putBoolean("log_repeat", v).apply()
+    var keepTranscript: Boolean
+        get() = sp.getBoolean("keep_transcript", false)
+        set(v) = sp.edit().putBoolean("keep_transcript", v).apply()
+    var allowExport: Boolean
+        get() = sp.getBoolean("allow_export", false)
+        set(v) = sp.edit().putBoolean("allow_export", v).apply()
+    fun salt(): String {
+        var x = sp.getString("line_salt", null)
+        if (x == null) { x = java.util.UUID.randomUUID().toString(); sp.edit().putString("line_salt", x).apply() }
+        return x
+    }
+
     var onboarded: Boolean
         get() = sp.getBoolean("onboarded", false)
         set(v) = sp.edit().putBoolean("onboarded", v).apply()

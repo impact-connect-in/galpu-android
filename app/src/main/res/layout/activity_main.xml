@@ -20,6 +20,9 @@
                 android:text="Galpu" android:textColor="@color/header_on"
                 android:textAppearance="?attr/textAppearanceTitleLarge"/>
         </LinearLayout>
+        <Switch android:id="@+id/swLine" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Line" android:textColor="@color/header_on" android:textSize="12sp"
+            android:contentDescription="Galpu Line on or off"/>
         <ImageButton android:id="@+id/btnRefresh" android:layout_width="48dp" android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_refresh" android:tint="@color/header_on"
