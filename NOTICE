@@ -1,0 +1,15 @@
+Third-party components
+
+whisper.cpp v1.7.5 (vendored in third_party/whisper.cpp)
+  Licence: MIT. Source: https://github.com/ggml-org/whisper.cpp
+
+Speech models (ggml, quantised q5_1)
+  ggml-tiny-q5_1.bin (bundled in app/src/main/assets/models) and ggml-base-q5_1.bin (optional download, SHA-256 checked)
+  Licence: MIT (OpenAI Whisper weights, converted by ggml). Source: https://huggingface.co/ggerganov/whisper.cpp
+
+Material Components for Android 1.11.0
+  Licence: Apache-2.0. Source: https://github.com/material-components/material-components-android
+
+Network use
+  The opportunity list refreshes from https://opportunity-engine.sila-santosh-kumar.workers.dev/open.json (Impact Connect, India items only).
+  The optional larger voice model downloads from huggingface.co. No voice or personal data is sent.

@@ -1,0 +1,10 @@
+Galpu helps Indian NGOs and changemakers find funding. Ask by voice, in English or Hindi, and Galpu tells you which grants, fellowships and awards fit, then reads the best match out loud. Every result links to its official page.
+
+- No account, no ads, no tracking.
+- Voice runs on your phone (whisper.cpp). Nothing you say is uploaded.
+- A small voice model is inside the app. A better one (about 57 MB) is an optional download, checked with SHA-256.
+- The list is bundled and refreshes from the free Impact Connect feed (India items only). Only the list is downloaded, never your voice.
+- Share any result with your phone's share sheet.
+- Dark mode.
+
+Started by Santosh, Impact Connect. Free software, GPL-3.0.

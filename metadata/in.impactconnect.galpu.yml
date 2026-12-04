@@ -1,0 +1,28 @@
+# DRAFT for fdroiddata. NOT submitted. Needs the owner's OK and a release tag without Line test mode.
+Categories:
+  - Science & Education
+License: GPL-3.0-only
+AuthorName: Santosh Kumar (Impact Connect)
+WebSite: https://impact-connect.in
+SourceCode: https://github.com/impact-connect-in/galpu-android
+IssueTracker: https://github.com/impact-connect-in/galpu-android/issues
+
+AutoName: Impact Connect Galpu
+
+RepoType: git
+Repo: https://github.com/impact-connect-in/galpu-android.git
+
+Builds:
+  - versionName: 0.8.0
+    versionCode: 11
+    commit: v0.8.0
+    subdir: app
+    gradle:
+      - yes
+    ndk: 26.1.10909125
+    output: build/outputs/apk/release/app-release-unsigned.apk
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.8.0
+CurrentVersionCode: 11
